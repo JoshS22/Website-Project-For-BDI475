@@ -59,6 +59,8 @@ python3 scripts/make_site_summary.py
 python3 scripts/make_city_median_prices.py
 python3 scripts/make_university_summary.py
 python3 scripts/make_distance_median_prices.py
+python3 scripts/make_site_data.py
+python3 scripts/answer_key.py
 ```
 
 - `scripts/make_site_summary.py` writes `data/site_summary.json`: the summary cards at the top of the page.
@@ -66,7 +68,10 @@ python3 scripts/make_distance_median_prices.py
 - `scripts/make_distance_median_prices.py` writes `data/distance_median_sale_price.json`: the median sale price by distance to campus.
 - `scripts/make_university_summary.py` writes `data/university_summary.json`: the table of 11 universities and the Champaign, Urbana and Savoy table.
 
-All four use only Python's standard library. Running them again on the same CSV gives the same files, and the dataset files are never changed.
+- `scripts/make_site_data.py` writes `data/sales_compact.json`: all 35,442 rows, 18 columns the browser needs, as column arrays.
+- `scripts/answer_key.py` writes `docs/answer_key.json`: the answers to Q1–Q6 (not read by the site; it is the reference for checking the site).
+
+All six use only Python's standard library. Running them again on the same CSV gives the same files, and the dataset files are never changed.
 
 ## Tools we used
 
