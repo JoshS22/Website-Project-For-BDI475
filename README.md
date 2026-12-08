@@ -2,7 +2,7 @@
 
 ## What this site is for
 
-This site shows what homes sold for near 11 US universities. It uses one dataset of 35,442 completed home sales in 18 college towns, collected in March 2026. It answers three questions: how median sale prices compare across the towns, how the median changes with distance from campus, and how the University of Illinois area (Champaign, Urbana and Savoy) compares with the other 10 campus areas. It is for anyone curious about college-town housing, such as buyers, sellers and students of housing markets. It does not give advice about any particular home.
+This site shows what homes sold for near 11 US universities. It uses one dataset of 35,442 completed home sales in 18 college towns, collected in March 2026. It answers these questions: how median sale prices compare across the towns, how the median changes with distance from campus, how the University of Illinois area (Champaign, Urbana and Savoy) compares with the other 10 campus areas, and, in four interactive sections (Q7 to Q10), which city is cheapest for a given number of bedrooms, which is fastest to sell in a price range, which month is busiest, and how far from campus homes within a budget are. It is for anyone curious about college-town housing, such as buyers, sellers and students of housing markets. It does not give advice about any particular home.
 
 ## Live site
 
@@ -15,9 +15,10 @@ https://joshs22.github.io/Website-Project-For-BDI475/
 | `index.html` | The site: one page, with its charts and tables drawn from the JSON files in `data/` |
 | `data/college_town_home_sales.csv` | The dataset, version 1.0: 35,442 rows. The scripts read this file. |
 | `data/college_town_home_sales.xlsx`, `.sqlite`, `.duckdb`, `.parquet` | The same data in Excel, SQLite, DuckDB and Parquet formats, with identical values |
-| `data/site_summary.json`, `city_median_sale_price.json`, `distance_median_sale_price.json`, `university_summary.json` | The four files the site reads. Scripts make them from the CSV. |
+| `data/site_summary.json`, `city_median_sale_price.json`, `distance_median_sale_price.json`, `university_summary.json` | Four of the five files the site reads. Scripts make them from the CSV. |
+| `data/interactive_sales_rows.json` | The fifth file: one compact row per sale (city, campus, beds, price, days on market, sale year and month, miles to campus), so Q7 to Q10 can recompute in the browser. Made by `scripts/make_interactive_rows.py`. |
 | `docs/data_description_sheet.md` | What every column means, and five problems in the data |
-| `scripts/` | The four scripts that make the JSON files |
+| `scripts/` | The five scripts that make the JSON files, and a check of Q7 to Q10 against pandas (`check_interactive.py` and `check_interactive.js`) |
 | `AGENTS.md` | Project instructions for the AI coding agent |
 | `AGENT_LOG.md` | The log of work with the AI coding agent |
 | `.github/workflows/pages.yml` | Publishes the repository's files to GitHub Pages each time main is pushed. Nothing is built. |
@@ -50,23 +51,45 @@ The figures use the rows as collected. No rows were deduplicated, filled in or c
 
 **Values as reported.** The values come from one source as collected in March 2026. They were not checked against county records.
 
+## Q7 to Q10: the interactive sections
+
+These four sections recompute their charts and their written answers in the browser each time a setting changes. Nothing is stored or typed in as a result.
+
+- **Price scope (Q7, Q8, Q10).** A sale under $10,000 or over $5,000,000 is never counted, even if a visitor types a wider range. Ranges include their end values, so a maximum of $400,000 includes a sale of exactly $400,000. If a typed range goes past the scope, the page says it was cut back.
+- **Q7.** Homes with exactly the chosen number of bedrooms. The median price of each city, shown in whole dollars (.5 rounds up). The lowest city is highlighted and named. If two cities show the same median, both are.
+- **Q8.** Median days on market (contract date minus list date, only where both dates exist) for sales between the typed minimum and maximum. The shortest city (all ties) is highlighted and named.
+- **Q9.** Every sale with a sale date, at any price (no price rule), counted by month for the chosen city and year. Months with no sales are shown as zero. The busiest month (all ties) is named.
+- **Q10.** Sales in the chosen campus area with a price of $10,000 to the budget (budget included) and at least the minimum number of bedrooms (that number included). Median `miles_to_campus` and the number of matching sales, with a histogram in 1-mile bins (a bin includes its lower edge) and the median as a dashed line.
+- When nothing matches, the section says "No sales match these settings" instead of drawing an empty chart.
+
+To check them against pandas, which reads the CSV directly and not the JSON file the page reads:
+
+```bash
+python3 scripts/check_interactive.py > expected.json
+node scripts/check_interactive.js expected.json
+```
+
+The second command needs Node and Playwright with Chromium. It serves the repository itself while it runs. Delete `expected.json` afterwards.
+
 ## Rerunning the scripts
 
-The site reads four JSON files made from the CSV. To remake them, run these from the repository root. The scripts find the files by their own location, so the folder you run them from does not matter.
+The site reads five JSON files made from the CSV. To remake them, run these from the repository root. The scripts find the files by their own location, so the folder you run them from does not matter.
 
 ```bash
 python3 scripts/make_site_summary.py
 python3 scripts/make_city_median_prices.py
 python3 scripts/make_university_summary.py
 python3 scripts/make_distance_median_prices.py
+python3 scripts/make_interactive_rows.py
 ```
 
 - `scripts/make_site_summary.py` writes `data/site_summary.json`: the summary cards at the top of the page.
 - `scripts/make_city_median_prices.py` writes `data/city_median_sale_price.json`: the median sale price by city chart.
 - `scripts/make_distance_median_prices.py` writes `data/distance_median_sale_price.json`: the median sale price by distance to campus.
+- `scripts/make_interactive_rows.py` writes `data/interactive_sales_rows.json`: the row-level values behind Q7 to Q10.
 - `scripts/make_university_summary.py` writes `data/university_summary.json`: the table of 11 universities and the Champaign, Urbana and Savoy table.
 
-All four use only Python's standard library. Running them again on the same CSV gives the same files, and the dataset files are never changed.
+The five `make_` scripts use only Python's standard library. Running them again on the same CSV gives the same files, and the dataset files are never changed.
 
 ## Tools we used
 
