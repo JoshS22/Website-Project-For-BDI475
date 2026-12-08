@@ -12,24 +12,13 @@ https://joshs22.github.io/Website-Project-For-BDI475/
 
 | Path | What it is |
 |---|---|
-| `index.html` | The site: one page that loads `data/sales_compact.json` once and computes every number and chart (Chart.js) in the browser |
+| `index.html` | The site: one page, with its charts and tables drawn from the JSON files in `data/` |
 | `data/college_town_home_sales.csv` | The dataset, version 1.0: 35,442 rows. The scripts read this file. |
 | `data/college_town_home_sales.xlsx`, `.sqlite`, `.duckdb`, `.parquet` | The same data in Excel, SQLite, DuckDB and Parquet formats, with identical values |
-<<<<<<< HEAD
 | `data/site_summary.json`, `city_median_sale_price.json`, `distance_median_sale_price.json`, `university_summary.json` | Four of the five files the site reads. Scripts make them from the CSV. |
 | `data/interactive_sales_rows.json` | The fifth file: one compact row per sale (city, campus, beds, price, days on market, sale year and month, miles to campus), so Q7 to Q10 can recompute in the browser. Made by `scripts/make_interactive_rows.py`. |
 | `docs/data_description_sheet.md` | What every column means, and five problems in the data |
 | `scripts/` | The five scripts that make the JSON files, and a check of Q7 to Q10 against pandas (`check_interactive.py` and `check_interactive.js`) |
-=======
-<<<<<<< HEAD
-| `data/sales_compact.json` | The one file the site reads: every row, only the columns the page needs. Made from the CSV by `scripts/make_sales_compact.py`. |
-| `data/site_summary.json`, `city_median_sale_price.json`, `distance_median_sale_price.json`, `university_summary.json` | Earlier summary files. The page no longer reads them. |
-=======
-| `data/site_summary.json`, `city_median_sale_price.json`, `distance_median_sale_price.json`, `university_summary.json`, `sales_table.json` | The five files the site reads. Scripts make them from the CSV. |
->>>>>>> origin/main
-| `docs/data_description_sheet.md` | What every column means, and five problems in the data |
-| `scripts/` | The five scripts that make the JSON files |
->>>>>>> origin/main
 | `AGENTS.md` | Project instructions for the AI coding agent |
 | `AGENT_LOG.md` | The log of work with the AI coding agent |
 | `.github/workflows/pages.yml` | Publishes the repository's files to GitHub Pages each time main is pushed. Nothing is built. |
@@ -38,11 +27,7 @@ Nothing in the five dataset files has been changed. The site uses only the CSV, 
 
 ## Data notes
 
-**Two price rules.** The comparison, the sortable sales table and the Data and methods section use sales from $10,000 to $5,000,000, inclusive. The summary cards, the city chart, the distance chart and the university tables were built earlier and apply only the $10,000 minimum, as described below. They have not been changed to the new rule.
-
 The figures use the rows as collected. No rows were deduplicated, filled in or corrected. The only cleaning steps are the ones in the data description sheet.
-
-**Valid price rule (current page).** The page counts a sale as valid when its price is $10,000 to $5,000,000. 40 sales are under $10,000 and 31 are over $5,000,000, so 35,371 of 35,442 rows are valid. Q1, Q4 and Q6, the distance chart and the Illinois median prices use valid prices; Q2 and Q3 also show all rows. The older notes below describe the earlier $10,000-only rule.
 
 **Rows left out.** The dataset has 35,442 rows. The 40 sales under $10,000 are left out of every median sale price and every distance band. They are still counted in the university table's Sales column, which counts every row (35,442 in total). The summary card counts the 35,402 sales of $10,000 or more.
 
@@ -88,49 +73,23 @@ The second command needs Node and Playwright with Chromium. It serves the reposi
 
 ## Rerunning the scripts
 
-<<<<<<< HEAD
 The site reads five JSON files made from the CSV. To remake them, run these from the repository root. The scripts find the files by their own location, so the folder you run them from does not matter.
-=======
-<<<<<<< HEAD
-The site reads `data/sales_compact.json`. To remake it, run this from the repository root (the four older summary scripts below still work but their files are no longer used by the page). The scripts find the files by their own location, so the folder you run them from does not matter.
-=======
-The site reads five JSON files made from the CSV. To remake them, run these from the repository root. The scripts find the files by their own location, so the folder you run them from does not matter.
->>>>>>> origin/main
->>>>>>> origin/main
 
 ```bash
-python3 scripts/make_sales_compact.py
 python3 scripts/make_site_summary.py
 python3 scripts/make_city_median_prices.py
 python3 scripts/make_university_summary.py
 python3 scripts/make_distance_median_prices.py
-<<<<<<< HEAD
 python3 scripts/make_interactive_rows.py
-=======
-python3 scripts/make_sales_table.py
-python3 scripts/make_site_data.py
-python3 scripts/answer_key.py
->>>>>>> origin/main
 ```
 
 - `scripts/make_site_summary.py` writes `data/site_summary.json`: the summary cards at the top of the page.
 - `scripts/make_city_median_prices.py` writes `data/city_median_sale_price.json`: the median sale price by city chart.
 - `scripts/make_distance_median_prices.py` writes `data/distance_median_sale_price.json`: the median sale price by distance to campus.
-<<<<<<< HEAD
 - `scripts/make_interactive_rows.py` writes `data/interactive_sales_rows.json`: the row-level values behind Q7 to Q10.
 - `scripts/make_university_summary.py` writes `data/university_summary.json`: the table of 11 universities and the Champaign, Urbana and Savoy table.
 
 The five `make_` scripts use only Python's standard library. Running them again on the same CSV gives the same files, and the dataset files are never changed.
-=======
-- `scripts/make_sales_table.py` writes `data/sales_table.json`: one row per sale from $10,000 to $5,000,000, inclusive, with the columns the comparison and the sortable sales table use, plus the counts quoted in the Data and methods section.
-- `scripts/make_university_summary.py` writes `data/university_summary.json`: the table of 11 universities and the Champaign, Urbana and Savoy table.
-
-All five use only Python's standard library. Running them again on the same CSV gives the same files, and the dataset files are never changed.
-- `scripts/make_site_data.py` writes `data/sales_compact.json`: all 35,442 rows, 18 columns the browser needs, as column arrays.
-- `scripts/answer_key.py` writes `docs/answer_key.json`: the answers to Q1–Q6 (not read by the site; it is the reference for checking the site).
-
-All six use only Python's standard library. Running them again on the same CSV gives the same files, and the dataset files are never changed.
->>>>>>> origin/main
 
 ## Tools we used
 
