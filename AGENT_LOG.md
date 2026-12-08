@@ -42,18 +42,87 @@ Copy this outline for each entry:
   - Checked, not changed: the data description sheet's city table uses sales of $1,000 or more, and the page uses $10,000. Ann Arbor is $571,000 in the sheet and $572,000 on the page. The README now says so.
   - Paths are all relative, and every file name matches its case. The live site could not be reached from the agent's sandbox, so the live URL in the README has not been confirmed in a browser.
 
-## 2026-12-08: Explore the data section: filters, map, range slider, feature filters, shareable links
+## 2026-12-08: Interactive sections Q7 to Q10
+
+- **Asked:** The prompt below, in full. (It says "This plan is approved": the plan was described and approved earlier in the session, and that earlier message is not part of this record.)
+
+> Read AGENTS.md again. This plan is approved.
+>
+> Add sections Q7–Q10. Their charts AND written answers must recompute from the data every time a setting changes. Nothing hard-coded. Ranges include their end values. In Q7, Q8 and Q10 the price scope always applies: never count a sale under $10,000 or over $5,000,000, even if a visitor types a wider range.
+>
+> - Q7: a bedroom selector (exactly that many beds). Bar chart of every city's median valid price, with each city's number of sales in the labels and tooltip. The lowest city (all ties) in the accent color and named in the text.
+> - Q8: number inputs for minimum and maximum price (any amount can be typed). Bar chart of every city's median days on market with the number of sales used. The shortest city (all ties) highlighted and named.
+> - Q9: selectors for city and year. Use ALL rows with a sale_date (no price rule). Column chart of sales in each month January–December, showing months with zero sales too. Name the busiest month (all ties).
+> - Q10: selectors for campus area, a number input for maximum budget, and a number input for minimum bedrooms (beds >= value). Show the median miles_to_campus and the number of matching sales, with a histogram of miles_to_campus and the median drawn as a vertical line.
+> If nothing matches, show a friendly "No sales match these settings" message instead of an empty chart.
+>
+> Test and show me the results: Q8 with max $400,000 includes a sale of exactly $400,000; Q8 with max $99,000,000 still excludes sales over $5,000,000; Q9 for Champaign, IL in 2025; and two settings for each of Q7–Q10 checked against pandas. Log this prompt and open a PR titled "Add interactive Q7–Q10".
+
+- **Agent produced:** `scripts/make_interactive_rows.py`, which writes `data/interactive_sales_rows.json` (35,442 rows, about 1 MB: city, campus, beds, price, days on market, sale year and month, miles to campus). Four new sections in `index.html`, Q7 to Q10, whose charts and written answers are recomputed in the browser from those rows each time a setting changes. Ties are all highlighted and all named. Every price-scoped section uses $10,000 to $5,000,000 inclusive, and says so when a typed range was cut back. When nothing matches, the section shows "No sales match these settings". Also `scripts/check_interactive.py` (pandas, reads the CSV directly) and `scripts/check_interactive.js` (drives the page in headless Chromium and compares), and the README sections for both.
+- **Checked or changed:** The check ran 42 comparisons, and all pass: Q7 for every bedroom count (19 settings) against pandas, Q8 for six ranges, Q9 for three city and year pairs and a tie, Q10 for three settings and one with no matches. Highlights: Q8 with a maximum of $400,000 counts 12,954 sales, 253 more than a maximum of $399,999, and those 253 are the sales at exactly $400,000. Q8 with a maximum of $99,000,000 counts 28,028 sales, the same as $5,000,000, and the 11 sales over $5,000,000 that have both dates are not counted. Champaign, IL in 2025 has 717 sales, busiest in June with 86. Things that went wrong and were fixed:
+  - The first version of the check ran my phone-width test and found a horizontal scroll (the page was 402 px wide in a 360 px window). The cause was the long campus names in the Q10 selector. Fixed by letting the control shrink to the screen.
+  - The first run of the check had two failures that were mistakes in the check, not the page: it expected 28,039 sales for the scoped Q8 total, but that number still included the 11 sales over $5,000,000. The correct figure is 28,028. The check was fixed, and the page was not changed.
+  - A command that started a separate web server was blocked, so the check now serves the repository itself while it runs.
+## 2026-12-08: Rebuild page with Q1-Q6 computed in the browser
 
 - **Asked:** "Read AGENTS.md again. This plan is approved.
 
-Add an "Explore the data" section with filters. The filters change the Explore section, but never Q1–Q6.
-1. Filters for campus area or city, year, number of bedrooms, and price range (min/max number inputs). Key-number cards (median sale price, number of sales, median days on market) that update automatically.
-2. A Leaflet map (from a CDN) with one marker per campus area, placed at the median latitude/longitude of its sales. Clicking a marker filters the Explore charts and key numbers to that area. A "Clear map selection" button resets it. Use map tiles with a dark version for dark mode.
-3. A living-area (sq ft) range filter with a two-handle draggable slider AND min/max number inputs that stay in sync both ways.
-4. Garage, basement, and fireplace filters, each with Any / Yes / No / Unknown. Blank means Unknown, never No.
-5. Save every filter, the map selection, and the Q7–Q10 settings in the URL query string, so opening a copied link restores the same view. Add a "Copy link" button.
-6. At least one Explore chart (for example a median price by city bar chart that follows the filters).
+Rebuild index.html so it loads data/sales_compact.json once (show a "Loading home sales data…" message until it's ready) and computes every number in JavaScript. Use Chart.js from a CDN for all charts. Write one shared median helper that matches pandas (the average of the two middle values) and parse dates as UTC so days on market is never off by one.
 
-Log this prompt and open a PR titled "Add filters, map, range slider, feature filter and shareable links"."
-- **Agent produced:** `scripts/make_explore_data.py`, which writes `data/explore_sales.json` (35,402 sales of $10,000 or more in compact columns, plus each campus area's median latitude/longitude). A new "Explore the data" section in `index.html` with the filters, key-number cards, a Leaflet map (light tiles, dark tiles in dark mode), a two-handle living-area slider synced with number boxes, Any/Yes/No/Unknown feature filters, a median-price-by-city chart that follows the filters, and "Copy link", "Reset all filters" and "Clear map selection" buttons. Filters are saved in the query string. The existing sections were not touched. The README lists the new script and file.
-- **Checked or changed:** Compared the cards with a separate calculation from the CSV for three views (all sales: $410,000 / 35,402 / 11 days; University of Michigan: $572,000 / 3,009 / 7 days; and a view with year, bedrooms, price, living area, garage, basement and fireplace all set: $442,500 / 34 / 10 days). They matched. Opening a copied link in a fresh page restored the same cards, chart, slider and map marker. The first version only highlighted the selected marker after the map moved, so a restored link showed no highlighted marker; I reordered it and rechecked. The prompt mentions Q1–Q6 and Q7–Q10, but the page has no sections with those labels and no Q7–Q10 settings, so nothing was saved for them. Other query parameters are left alone, so such settings can be added later. The map tiles could not be loaded in the agent's sandbox, so the tile images were not seen; the tile addresses requested for light and dark mode were checked.
+Add sections labeled Q1 to Q6. Each has the question, a written answer with the exact numbers, and a chart with key values labeled on the bars (use the chartjs-plugin-datalabels plugin) and in tooltips:
+- Q1 horizontal bar: median valid price of all 18 cities, the top city in an accent color, the rest in a muted color.
+- Q2 grouped bar: mean vs median per city (all rows), plus 1–2 sentences on what causes the largest gap (name the sale).
+- Q3 slope chart (a line chart with two x positions, "All rows" and "Valid prices", y = rank with 1 at the top): cities that moved are highlighted, and the text lists each change.
+- Q4 diverging bar: % change 2024→2025 by campus area, increases and decreases in different colors.
+- Q5 bar: median days on market by campus area, slowest and every tied fastest area highlighted.
+- Q6 bar: tax as % of sale price by campus area, highest and lowest highlighted.
+Q1–Q6 must always use the full dataset and never respond to any filter added later.
+Format numbers like $410,000 and 7.6%.
+
+Keep the existing distance-to-campus and Illinois sections, but update them to the new $10,000–$5,000,000 rule. When done, compare every Q1–Q6 number on the page with docs/answer_key.json and list any differences, then fix them. Log this prompt in AGENT_LOG.md and open a PR titled "Rebuild page with Q1–Q6 computed in the browser"."
+- **Agent produced:** `scripts/make_sales_compact.py` and `data/sales_compact.json` (neither existed), and a rebuilt `index.html` with Q1-Q6, the distance chart and the Illinois tables, all computed in the browser with one shared pandas-style median and UTC date parsing. README updated.
+- **Checked or changed:** `docs/answer_key.json` does not exist in the repository, so the comparison with it could not be done. Instead every Q1-Q6 and distance number was recomputed independently with pandas: no differences. The agent's first Q2 sentence blamed the largest gap (Charlottesville) on its top $10,000,000 sale; the numbers showed that sale explains only $3,318 of the $180,161 gap, so the text was rewritten to say it is a long tail of sales over $5,000,000, and to name the $81,510,000 Athens sale as the most extreme one. Under the new rule no city changes rank in Q3.
+## 2026-12-08: Comparison, sortable table, dark mode, responsive layout and methods
+
+- **Asked:** "Read AGENTS.md again. This plan is approved.
+
+1. Side-by-side comparison: two dropdowns to pick two campus areas or two cities, and two columns comparing median sale price, number of sales, median days on market and median miles to campus, plus a small grouped bar chart.
+2. A sortable results table of the filtered sales (paginated, for example 25 per page). Clicking a header sorts it, and clicking again reverses it. Show the sort with SVG icons (not text arrow characters), and set aria-sort.
+3. A light/dark toggle that remembers the choice and defaults to the system setting. Charts, tooltips, axis text, map tiles, and every control must stay readable in both, and charts redraw when the theme changes.
+4. A responsive layout for desktop, tablet and phone. At 375px wide nothing scrolls sideways: tables scroll inside their own box, and controls stack.
+5. A "Data and methods" section stating: the $10,000–$5,000,000 price rule and why (it removes the $0 sale and errors, plus 31 sales over $5M up to $81.5M); that days on market is contract_date − list_date with both dates required and blanks never zero; how blanks in garage/basement/fireplace are treated as Unknown; the Q6 tax rule; that listing_id is the key and addresses are never deduplicated; that Q2, Q3 and Q9 use all rows; and the dataset citation from README.md. Add a note that the charts were made with Claude Code, with today's date.
+
+Then test the page in a headless browser at 375px, 768px and 1440px in both themes, and report any problems. Log this prompt and open a PR titled "Add comparison, sortable table, dark mode, responsive layout and methods"."
+  A second message, sent while the agent was working, pasted the course's rules for the graded questions (price scope, days on market, the Q6 tax rule, which questions use all rows). It was the answer to the agent's question about what Q2, Q3, Q6 and Q9 meant, because nothing in the repository defined them.
+- **Agent produced:** `scripts/make_sales_table.py` and `data/sales_table.json` (35,371 sales from $10,000 to $5,000,000, with the counts the Methods section quotes). A comparison of two campus areas or cities with a table and a grouped bar chart drawn in SVG. A sortable sales table with 25 rows per page, price, bedroom and campus-area filters, SVG sort icons and `aria-sort`. A light/dark toggle that saves the choice and follows the system setting. A responsive layout. A Data and methods section whose numbers are filled in from the JSON.
+- **Checked or changed:** The comparison figures for Illinois and Michigan matched a separate Python calculation from the CSV. In a headless browser at 375, 768 and 1440 pixels, in both themes: no console errors, no failed requests and no sideways page scroll. The first version's sales table was cut off at 1440 pixels, so the page was widened and the address column allowed to wrap. Things that needed attention: the request referred to Q2, Q3, Q6 and Q9 and to a map and filters that did not exist, so the agent asked rather than inventing a tax rule. The page has no map, so there are no map tiles to check.
+## 2026-12-08: Compact site data and Q1–Q6 answer key
+
+- **Asked:** "Read AGENTS.md and docs/data_description_sheet.md again. The plan below is approved, so you don't need to wait for my approval on it.
+
+We are expanding the site to answer graded questions Q1–Q10. New rules for the whole site:
+- "Valid price" = sale_price from $10,000 to $5,000,000, inclusive (this replaces the old "$10,000 or more" rule).
+- Campus area = the university column (11 values). City = city + ", " + state (18 values).
+- Days on market = contract_date minus list_date in days, only on rows with BOTH dates. A blank is never zero.
+- Year and month come from sale_date. Use medians unless told otherwise. listing_id is the key; never deduplicate by address. Report every tied city or campus area.
+
+Step 1. Write scripts/make_site_data.py (standard library only, like the other scripts) that writes data/sales_compact.json with only the columns the browser needs: listing_id, city+state, university, sale_price, sale_date, list_date, contract_date, beds, baths, living_area_sqft, year_built, miles_to_campus, latitude, longitude, has_garage, has_basement, has_fireplace, tax_annual_amount. Keep blanks as null (not 0). Keep the file small (short keys or column arrays). Include ALL 35,442 rows, because Q2, Q3 and Q9 use all rows.
+
+Step 2. Write scripts/answer_key.py that computes Q1–Q6 from the CSV and writes docs/answer_key.json:
+Q1 median valid price per city, highest city.
+Q2 all rows: mean and median per city, gap = (mean − median)/median, largest gap, and the sales that cause it.
+Q3 rank cities by mean price with all rows and with valid prices (rank 1 = highest); every city that changes rank and by how many positions.
+Q4 per campus area, % change in median valid price from 2024 to 2025; largest increase; all decreases.
+Q5 per campus area, median days on market (valid prices); slowest and fastest, including ties.
+Q6 per campus area, sum(tax_annual_amount)/sum(sale_price) using valid prices with tax > 0 and tax < 10% of sale price; highest and lowest.
+Cross-check Q1 and Q5 with SQL on the SQLite file.
+
+Show me the answer key in a table, update scripts/README.md, add an AGENT_LOG.md entry with this exact prompt, and open a pull request titled "Add compact site data and Q1–Q6 answer key"."
+- **Agent produced:** `scripts/make_site_data.py` (writes `data/sales_compact.json`: 35,442 rows, column arrays, 4.0 MB, about 1 MB compressed) and `scripts/answer_key.py` (writes `docs/answer_key.json`). Updated `scripts/README.md` and the main README's rerun list.
+- **Checked or changed:** Both scripts give identical output on a second run. The compact file's blank counts match the data description sheet (for example 6,180 blank list dates, 6 blank sale dates). Q1 and Q5 medians were recomputed in SQL on the SQLite file and match for all 18 cities and 11 campus areas. Note: the old pages still use the "$10,000 or more" rule; they were not changed in this step, so they do not yet use the $5,000,000 upper limit.
+
+## 2026-12-08: Merge main and retain the Explore section
+
+- **Asked:** "@copilot resolve the merge conflicts in this pull request"
+- **Agent produced:** Merged the latest `main` while retaining the Explore filters, map, chart, range slider and shareable links alongside the Q1–Q10 sections, comparison and sales table.
+- **Checked or changed:** Combined the conflicting page and documentation content, removed duplicate Illinois markup and retained the relative `scripts/explore.js` path. Validation is recorded after the merge checks.

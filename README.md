@@ -2,7 +2,7 @@
 
 ## What this site is for
 
-This site shows what homes sold for near 11 US universities. It uses one dataset of 35,442 completed home sales in 18 college towns, collected in March 2026. It answers three questions: how median sale prices compare across the towns, how the median changes with distance from campus, and how the University of Illinois area (Champaign, Urbana and Savoy) compares with the other 10 campus areas. It is for anyone curious about college-town housing, such as buyers, sellers and students of housing markets. It does not give advice about any particular home.
+This site explores home sales near 11 US universities using one dataset of 35,442 completed sales in 18 college towns, collected in March 2026. It includes Q1–Q10, campus-area comparisons, a sortable sales table, and an Explore section with filters, a map and shareable links. It is for anyone curious about college-town housing, such as buyers, sellers and students of housing markets. It does not give advice about any particular home.
 
 ## Live site
 
@@ -12,27 +12,33 @@ https://joshs22.github.io/Website-Project-For-BDI475/
 
 | Path | What it is |
 |---|---|
-| `index.html` | The site: one page, with its charts and tables drawn from the JSON files in `data/`, plus an "Explore the data" section with filters, a Leaflet map (loaded from a CDN) and shareable links |
+| `index.html` | The site: charts, tables, comparisons and Explore filters |
 | `data/college_town_home_sales.csv` | The dataset, version 1.0: 35,442 rows. The scripts read this file. |
 | `data/college_town_home_sales.xlsx`, `.sqlite`, `.duckdb`, `.parquet` | The same data in Excel, SQLite, DuckDB and Parquet formats, with identical values |
-| `data/site_summary.json`, `city_median_sale_price.json`, `distance_median_sale_price.json`, `university_summary.json`, `explore_sales.json` | The five files the site reads. Scripts make them from the CSV. |
+| `data/sales_compact.json`, `sales_table.json`, `interactive_sales_rows.json`, `explore_sales.json` | The data files read by the page. Scripts make them from the CSV. |
+| `data/site_summary.json`, `city_median_sale_price.json`, `distance_median_sale_price.json`, `university_summary.json` | Earlier summary files retained in the repository. |
+| `docs/answer_key.json` | Reference answers for checking Q1–Q6; the page does not load it. |
 | `docs/data_description_sheet.md` | What every column means, and five problems in the data |
-| `scripts/` | The five scripts that make the JSON files |
+| `scripts/` | Scripts that build site data, run the Explore section, and check Q7–Q10 against pandas |
 | `AGENTS.md` | Project instructions for the AI coding agent |
 | `AGENT_LOG.md` | The log of work with the AI coding agent |
 | `.github/workflows/pages.yml` | Publishes the repository's files to GitHub Pages each time main is pushed. Nothing is built. |
 
-Nothing in the five dataset files has been changed. The site uses only the CSV, through the JSON files made from it.
+The dataset files are unchanged. The page reads generated JSON files; the scripts build them from the CSV.
 
 ## Data notes
 
+**Price scope.** Price-based summaries use sales from $10,000 to $5,000,000, inclusive. The university tables count every sale but calculate median prices within that scope. Sections that use all rows, such as Q2, are identified in their notes.
+
 The figures use the rows as collected. No rows were deduplicated, filled in or corrected. The only cleaning steps are the ones in the data description sheet.
 
-**Rows left out.** The dataset has 35,442 rows. The 40 sales under $10,000 are left out of every median sale price and every distance band. They are still counted in the university table's Sales column, which counts every row (35,442 in total). The summary card counts the 35,402 sales of $10,000 or more.
+**Valid price rule.** A valid price is $10,000 to $5,000,000. There are 40 sales under $10,000 and 31 over $5,000,000, leaving 35,371 valid-price rows out of 35,442. Q1, Q4, Q6, the distance chart and Illinois median prices use valid prices; Q2 uses all rows, and Q3 compares all rows with valid prices.
 
-**Median sale price.** The median of `sale_price` over sales of $10,000 or more, in whole dollars. A median of two sales can end in .5, and those round up. The site shows medians, not averages.
+**Rows left out.** Sales outside the valid-price scope are excluded from valid-price medians and the distance bands. The university table's Sales column counts all 35,442 rows.
 
-**Median days on market.** `contract_date` minus `list_date`, in days, on the rows that have both dates: 28,042 of 35,442 (79.1%). A blank date is never counted as zero. The median is used, not the mean. This is listing to contract, the way listing sites count it. It is not `sale_date` minus `list_date`, which also includes the time to close.
+**Median sale price.** The median of `sale_price` over valid-price sales, in whole dollars. A median of two sales can end in .5, and those round up. The site shows medians, not averages.
+
+**Median days on market.** `contract_date` minus `list_date`, in days, on rows that have both dates: 28,042 of 35,442 (79.1%). A blank date is never counted as zero. This is listing to contract, not `sale_date` minus `list_date`, which also includes the time to close.
 
 **Distance bands.** `miles_to_campus` is grouped into under 1 mile, 1 to 3 miles, 3 to 5 miles, 5 to 10 miles, and 10 miles or more. A band includes its lower distance and excludes its upper one, so a home exactly 3.0 miles away is in "3 to 5 miles". Every row has a distance.
 
@@ -42,7 +48,7 @@ The figures use the rows as collected. No rows were deduplicated, filled in or c
 
 1. **Blank dates.** Days on market is computed only where both dates exist, and the page shows how many rows that is. Blanks are not treated as zero.
 2. **Repeated addresses.** Nothing is deduplicated. Each row is kept and keyed by `listing_id`, because 66 rows share an address with another row, and many are different apartments in one building.
-3. **Impossible prices.** Sales under $10,000 are left out of the median prices and the distance bands. Sales of any price are counted in the Sales column.
+3. **Impossible prices.** Sales under $10,000 or over $5,000,000 are left out of valid-price medians and the distance bands. The university Sales column counts all rows.
 4. **`home_type`.** Not used. It is not reliable.
 5. **Impossible values, such as zero living area, huge lots, 60 bathrooms, or a $1 billion tax bill.** Not used on the site.
 
@@ -50,25 +56,49 @@ The figures use the rows as collected. No rows were deduplicated, filled in or c
 
 **Values as reported.** The values come from one source as collected in March 2026. They were not checked against county records.
 
-## Rerunning the scripts
+## Q7 to Q10: the interactive sections
 
-The site reads five JSON files made from the CSV. To remake them, run these from the repository root. The scripts find the files by their own location, so the folder you run them from does not matter.
+These four sections recompute their charts and their written answers in the browser each time a setting changes. Nothing is stored or typed in as a result.
+
+- **Price scope (Q7, Q8, Q10).** A sale under $10,000 or over $5,000,000 is never counted, even if a visitor types a wider range. Ranges include their end values, so a maximum of $400,000 includes a sale of exactly $400,000. If a typed range goes past the scope, the page says it was cut back.
+- **Q7.** Homes with exactly the chosen number of bedrooms. The median price of each city, shown in whole dollars (.5 rounds up). The lowest city is highlighted and named. If two cities show the same median, both are.
+- **Q8.** Median days on market (contract date minus list date, only where both dates exist) for sales between the typed minimum and maximum. The shortest city (all ties) is highlighted and named.
+- **Q9.** Every sale with a sale date, at any price (no price rule), counted by month for the chosen city and year. Months with no sales are shown as zero. The busiest month (all ties) is named.
+- **Q10.** Sales in the chosen campus area with a price of $10,000 to the budget (budget included) and at least the minimum number of bedrooms (that number included). Median `miles_to_campus` and the number of matching sales, with a histogram in 1-mile bins (a bin includes its lower edge) and the median as a dashed line.
+- When nothing matches, the section says "No sales match these settings" instead of drawing an empty chart.
+
+To check them against pandas, which reads the CSV directly and not the JSON file the page reads:
 
 ```bash
-python3 scripts/make_site_summary.py
-python3 scripts/make_city_median_prices.py
-python3 scripts/make_university_summary.py
-python3 scripts/make_distance_median_prices.py
-python3 scripts/make_explore_data.py
+python3 scripts/check_interactive.py > expected.json
+node scripts/check_interactive.js expected.json
 ```
 
-- `scripts/make_site_summary.py` writes `data/site_summary.json`: the summary cards at the top of the page.
-- `scripts/make_city_median_prices.py` writes `data/city_median_sale_price.json`: the median sale price by city chart.
-- `scripts/make_distance_median_prices.py` writes `data/distance_median_sale_price.json`: the median sale price by distance to campus.
-- `scripts/make_explore_data.py` writes `data/explore_sales.json`: one compact entry per sale of $10,000 or more (blank values are -1, never 0), plus each campus area's map position (the median latitude and longitude of its sales). The filters in "Explore the data" run on it in the browser.
-- `scripts/make_university_summary.py` writes `data/university_summary.json`: the table of 11 universities and the Champaign, Urbana and Savoy table.
+The second command needs Node and Playwright with Chromium. It serves the repository itself while it runs. Delete `expected.json` afterwards.
 
-All four use only Python's standard library. Running them again on the same CSV gives the same files, and the dataset files are never changed.
+## Rerunning the scripts
+
+Run these from the repository root to regenerate the data files. The scripts find the files by their own location, so the folder you run them from does not matter.
+
+```bash
+python3 scripts/make_sales_compact.py
+python3 scripts/make_sales_table.py
+python3 scripts/make_interactive_rows.py
+python3 scripts/make_explore_data.py
+python3 scripts/make_site_summary.py
+python3 scripts/make_city_median_prices.py
+python3 scripts/make_distance_median_prices.py
+python3 scripts/make_university_summary.py
+python3 scripts/answer_key.py
+```
+
+- `scripts/make_sales_compact.py` produces the compact browser data. `scripts/make_site_data.py` is an alternate generator retained in the repository; use only the former for the current page because both write `data/sales_compact.json` with different schemas.
+- `scripts/make_sales_table.py` produces the rows for the comparison and sortable table.
+- `scripts/make_interactive_rows.py` and `scripts/make_explore_data.py` produce row-level data for Q7–Q10 and the Explore section.
+- `scripts/make_site_summary.py`, `scripts/make_city_median_prices.py`, `scripts/make_distance_median_prices.py` and `scripts/make_university_summary.py` produce the earlier summary files.
+- `scripts/answer_key.py` writes `docs/answer_key.json`, a reference for checking Q1–Q6.
+
+The scripts use Python's standard library, except the Q7–Q10 checker, which uses pandas. Running data-generation scripts again on the same CSV gives the same files, and the dataset files are never changed.
 
 ## Tools we used
 
