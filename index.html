@@ -168,6 +168,52 @@
     .data-table tr.is-highlight td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
     .sub-title { font-size: 1rem; font-weight: 600; margin: 2rem 0 0.25rem; }
 
+<<<<<<< HEAD
+    /* Interactive Q7-Q10 sections */
+    :root { --accent: #c2410c; }
+    @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --accent: #fb923c; } }
+    :root[data-theme="dark"] { --accent: #fb923c; }
+    .controls { display: flex; flex-wrap: wrap; gap: 0.75rem 1rem; margin: 0 0 1rem; }
+    .controls label { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.8125rem; color: var(--text-secondary); max-width: 100%; min-width: 0; }
+    .controls select, .controls input {
+      font: inherit; font-size: 1rem; min-height: 2.5rem; min-width: 9rem; max-width: 100%;
+      padding: 0.25rem 0.5rem; box-sizing: border-box;
+      color: var(--text-primary); background: var(--surface-1);
+      border: 1px solid var(--text-secondary); border-radius: 6px;
+    }
+    .controls input[type="number"] { width: 10rem; }
+    .answer { font-size: 1rem; font-weight: 600; margin: 0 0 1rem; min-height: 1.5em; }
+    .answer .accent, .bar-row.is-top .bar-label { color: var(--accent); }
+    .empty-message {
+      border: 1px dashed var(--text-secondary); border-radius: 6px; padding: 1rem;
+      text-align: center; color: var(--text-secondary); margin: 0 0 1rem;
+    }
+    .ix-chart .bar-row, .ix-chart .axis { grid-template-columns: minmax(5rem, 8rem) 1fr 6rem; }
+    .ix-chart .bar-row.is-top .bar { background: var(--accent); }
+    .ix-chart .bar-row.is-top .bar-value { color: var(--accent); font-weight: 600; }
+    .ix-chart .bar-row.is-empty .bar-value, .ix-chart .bar-row.is-empty .bar-label { color: var(--text-secondary); }
+
+    .col-chart { display: grid; grid-template-columns: 2.25rem 1fr; column-gap: 0.25rem; margin: 0 0 0.5rem; }
+    .col-yaxis { position: relative; font-size: 0.75rem; color: var(--text-secondary); text-align: right; font-variant-numeric: tabular-nums; }
+    .col-yaxis span { position: absolute; right: 0; transform: translateY(50%); }
+    .col-plot { position: relative; height: 11rem; border-bottom: 1px solid var(--text-secondary); }
+    .col-plot .gridlines i { left: 0; right: 0; top: auto; bottom: auto; width: auto; height: 1px; }
+    .col-cols { position: absolute; inset: 0; display: flex; align-items: stretch; gap: 3px; }
+    .col-col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; cursor: default; }
+    .col-bar { width: 100%; background: var(--series-1); border-radius: 3px 3px 0 0; }
+    .col-col.is-top .col-bar { background: var(--accent); }
+    .col-col:hover .col-bar { filter: brightness(1.12); }
+    .col-count { font-size: 0.75rem; font-variant-numeric: tabular-nums; margin-bottom: 2px; }
+    .col-col.is-top .col-count { color: var(--accent); font-weight: 600; }
+    .col-xaxis { grid-column: 2; position: relative; height: 1.25rem; font-size: 0.75rem; color: var(--text-secondary); margin-top: 0.25rem; }
+    .col-xaxis span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+    .col-xaxis.is-months { display: flex; gap: 3px; }
+    .col-xaxis.is-months span { position: static; transform: none; flex: 1 1 0; text-align: center; min-width: 0; overflow: hidden; }
+    .median-line { position: absolute; top: 0; bottom: 0; width: 0; border-left: 2px dashed var(--accent); pointer-events: none; }
+    .median-line b { position: absolute; top: 0; left: 4px; font-size: 0.75rem; white-space: nowrap; color: var(--accent); background: var(--surface-1); padding: 0 2px; }
+    .median-line.is-right b { left: auto; right: 4px; }
+    .axis-caption { text-align: center; font-size: 0.75rem; color: var(--text-secondary); margin: 0 0 0.5rem; }
+=======
     /* Side-by-side comparison */
     .swatch { display: inline-block; width: 0.75rem; height: 0.75rem; border-radius: 2px; margin-right: 0.4rem; vertical-align: -0.05rem; }
     .swatch-a { background: var(--series-1); }
@@ -220,6 +266,7 @@
       .pager { justify-content: space-between; }
     }
     @media (prefers-reduced-motion: reduce) { .bar { transition: none; } }
+>>>>>>> origin/main
   </style>
   <script>
     (function () {
@@ -403,6 +450,88 @@
       </div>
     </section>
 
+<<<<<<< HEAD
+    <section aria-labelledby="q7-title">
+      <h2 class="chart-title" id="q7-title">Q7: Where is the median price lowest for a given number of bedrooms?</h2>
+      <p class="chart-note">Choose a number of bedrooms. Each bar is a city's median sale price for homes with exactly that many bedrooms. Every city is listed, with its number of sales.</p>
+      <div class="controls">
+        <label for="q7-beds">Bedrooms (exactly)
+          <select id="q7-beds"></select></label>
+      </div>
+      <p class="answer" id="q7-answer" role="status" aria-live="polite">Loading…</p>
+      <div id="q7-empty" class="empty-message" hidden>No sales match these settings</div>
+      <div class="bar-chart ix-chart" id="q7-chart">
+        <ol id="q7-bars" aria-labelledby="q7-title"></ol>
+        <div class="axis" aria-hidden="true"><span></span><div class="axis-ticks" id="q7-axis"></div><span></span></div>
+      </div>
+      <p class="rule-note">Rule: only sales from $10,000 to $5,000,000 (both included) are counted. Sales outside that range are never used. Medians are in whole dollars, with .5 rounded up. If two cities show the same median, both are highlighted.</p>
+    </section>
+
+    <section aria-labelledby="q8-title">
+      <h2 class="chart-title" id="q8-title">Q8: Which city's homes go under contract fastest?</h2>
+      <p class="chart-note">Type a minimum and maximum sale price. Each bar is a city's median days on market (contract date minus list date) for sales in that price range.</p>
+      <div class="controls">
+        <label for="q8-min">Minimum price ($)
+          <input type="number" id="q8-min" inputmode="decimal" step="any" value="10000"></label>
+        <label for="q8-max">Maximum price ($)
+          <input type="number" id="q8-max" inputmode="decimal" step="any" value="5000000"></label>
+      </div>
+      <p class="answer" id="q8-answer" role="status" aria-live="polite">Loading…</p>
+      <p class="rule-note" id="q8-clamp" hidden></p>
+      <div id="q8-empty" class="empty-message" hidden>No sales match these settings</div>
+      <div class="bar-chart ix-chart" id="q8-chart">
+        <ol id="q8-bars" aria-labelledby="q8-title"></ol>
+        <div class="axis" aria-hidden="true"><span></span><div class="axis-ticks" id="q8-axis"></div><span></span></div>
+      </div>
+      <p class="rule-note">Rule: the range includes both end values, but sales under $10,000 or over $5,000,000 are never counted, even if you type a wider range. Only sales with both a list date and a contract date are used; a blank date is never counted as zero. The median is used, not the mean.</p>
+    </section>
+
+    <section aria-labelledby="q9-title">
+      <h2 class="chart-title" id="q9-title">Q9: Which month is busiest?</h2>
+      <p class="chart-note">Choose a city and a year. Each column is the number of sales that closed in that month, January to December, including months with no sales.</p>
+      <div class="controls">
+        <label for="q9-city">City
+          <select id="q9-city"></select></label>
+        <label for="q9-year">Year
+          <select id="q9-year"></select></label>
+      </div>
+      <p class="answer" id="q9-answer" role="status" aria-live="polite">Loading…</p>
+      <div id="q9-empty" class="empty-message" hidden>No sales match these settings</div>
+      <div id="q9-chart">
+        <div class="col-chart">
+          <div class="col-yaxis" id="q9-yaxis" aria-hidden="true"></div>
+          <div class="col-plot" id="q9-plot" role="img" aria-label="Sales in each month"></div>
+          <div class="col-xaxis is-months" id="q9-xaxis" aria-hidden="true"></div>
+        </div>
+      </div>
+      <p class="rule-note">Rule: every sale with a sale date is counted, at any price. Sales are placed in the month of their sale date. If two or more months tie, all of them are named.</p>
+    </section>
+
+    <section aria-labelledby="q10-title">
+      <h2 class="chart-title" id="q10-title">Q10: How far from campus are homes you could afford?</h2>
+      <p class="chart-note">Choose a campus area, a maximum budget and a minimum number of bedrooms. The histogram shows how far the matching homes are from campus, and the dashed line marks the median.</p>
+      <div class="controls">
+        <label for="q10-campus">Campus area
+          <select id="q10-campus"></select></label>
+        <label for="q10-budget">Maximum budget ($)
+          <input type="number" id="q10-budget" inputmode="decimal" step="any" value="500000"></label>
+        <label for="q10-beds">Minimum bedrooms
+          <input type="number" id="q10-beds" inputmode="decimal" step="any" value="3"></label>
+      </div>
+      <p class="answer" id="q10-answer" role="status" aria-live="polite">Loading…</p>
+      <p class="rule-note" id="q10-clamp" hidden></p>
+      <div id="q10-empty" class="empty-message" hidden>No sales match these settings</div>
+      <div id="q10-chart">
+        <div class="col-chart">
+          <div class="col-yaxis" id="q10-yaxis" aria-hidden="true"></div>
+          <div class="col-plot" id="q10-plot" role="img" aria-label="Histogram of miles to campus"></div>
+          <div class="col-xaxis" id="q10-xaxis" aria-hidden="true"></div>
+        </div>
+        <p class="axis-caption">Miles to campus (straight line), in 1-mile bins</p>
+      </div>
+      <p class="rule-note">Rule: a sale matches when its price is at most your budget (the budget is included), it has at least your minimum number of bedrooms (that number is included), and its price is from $10,000 to $5,000,000. Sales outside that price range are never used. A bin includes its lower edge, so a home exactly 3.0 miles away is in the 3 to 4 mile bin.</p>
+    </section>
+=======
     <section aria-labelledby="compare-title" id="compare">
       <h2 class="chart-title" id="compare-title">Compare two places side by side</h2>
       <p class="chart-note">
@@ -525,6 +654,7 @@
 
       <p class="made-with">The charts on this page were made with Claude Code on December 8, 2026.</p>
     </section>
+>>>>>>> origin/main
 >>>>>>> origin/main
   </main>
   <footer>
@@ -1434,6 +1564,291 @@
         .catch(function () {
           el("cmp-status").textContent = "The comparison could not be loaded. Open data/sales_table.json to see the figures.";
           el("sales-status").textContent = "The sales could not be loaded. Open data/sales_table.json to see the figures.";
+        });
+    })();
+
+    // Q7-Q10: interactive sections. Every chart and sentence is recomputed from the row-level data
+    // each time a setting changes. Nothing below is a stored result.
+    (function () {
+      var DATA_URL = "data/interactive_sales_rows.json";
+      var PRICE_MIN = 10000;      // the price scope for Q7, Q8 and Q10 (both ends included)
+      var PRICE_MAX = 5000000;
+      var MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+      var money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+      var count = new Intl.NumberFormat("en-US");
+      var oneDecimal = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 });
+      var twoDecimals = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
+      var D = null;
+
+      function $(id) { return document.getElementById(id); }
+      function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+      function plural(n, one, many) { return count.format(n) + " " + (n === 1 ? one : many); }
+      function names(list) {
+        if (list.length < 2) return list.join("");
+        return list.slice(0, -1).join(", ") + " and " + list[list.length - 1];
+      }
+      function median(values) {
+        var a = values.slice().sort(function (x, y) { return x - y; });
+        var n = a.length, mid = n >> 1;
+        return n % 2 ? a[mid] : (a[mid - 1] + a[mid]) / 2;
+      }
+      function roundHalfUp(x) { return Math.floor(x + 0.5); }
+      // The value of a number box, or null when it is blank or not a number.
+      function numberOf(input) {
+        if (input.value.trim() === "") return null;
+        var v = Number(input.value);
+        return isFinite(v) ? v : null;
+      }
+      function show(el, visible) { el.hidden = !visible; }
+      function fillSelect(sel, items, selected) {
+        sel.innerHTML = items.map(function (it) {
+          return '<option value="' + esc(it.value) + '"' + (String(it.value) === String(selected) ? " selected" : "") + ">" + esc(it.text) + "</option>";
+        }).join("");
+      }
+      // A round number at or above v, so the axis ends on a tidy tick.
+      function niceMax(v) {
+        if (!(v > 0)) return 1;
+        var p = Math.pow(10, Math.floor(Math.log10(v)));
+        var steps = [1, 2, 2.5, 5, 10];
+        for (var i = 0; i < steps.length; i++) if (steps[i] * p >= v) return steps[i] * p;
+        return 10 * p;
+      }
+      // Values per city, from the rows that pass keep(i) and have a number from valueAt(i).
+      function byCity(keep, valueAt) {
+        var groups = D.cities.map(function () { return []; });
+        for (var i = 0; i < D.rows; i++) {
+          if (!keep(i)) continue;
+          var v = valueAt(i);
+          if (v !== null) groups[D.city[i]].push(v);
+        }
+        return groups;
+      }
+
+      // Horizontal bar chart used by Q7 and Q8. items: { label, sales, value|null, text, tip, top }
+      function drawBars(listEl, axisEl, items, axisFormat) {
+        var max = 0;
+        items.forEach(function (it) { if (it.value !== null && it.value > max) max = it.value; });
+        var axisMax = niceMax(max), ticks = [0, axisMax / 2, axisMax];
+        var grid = '<div class="gridlines" aria-hidden="true">' + ticks.map(function (t) {
+          return '<i style="left:' + (t / axisMax) * 100 + '%"></i>';
+        }).join("") + "</div>";
+        listEl.innerHTML = items.map(function (it) {
+          var empty = it.value === null;
+          return '<li class="bar-row' + (it.top ? " is-top" : "") + (empty ? " is-empty" : "") + '" title="' + esc(it.tip) +
+            '" data-label="' + esc(it.label) + '" data-sales="' + it.sales + '" data-value="' + (empty ? "" : it.value) + '"' +
+            (it.top ? ' data-top="true"' : "") + ">" +
+            '<span class="bar-label">' + esc(it.label) + "<small>" + plural(it.sales, "sale", "sales") + "</small></span>" +
+            '<div class="bar-track">' + grid + (empty ? "" : '<span class="bar" style="width:' + (it.value / axisMax) * 100 + '%"></span>') + "</div>" +
+            '<span class="bar-value">' + esc(it.text) + "</span></li>";
+        }).join("");
+        axisEl.innerHTML = ticks.map(function (t) {
+          return '<span style="left:' + (t / axisMax) * 100 + '%">' + axisFormat(t) + "</span>";
+        }).join("");
+      }
+      function compactMoney(t) { return t === 0 ? "$0" : t >= 1000000 ? "$" + twoDecimals.format(t / 1000000) + "M" : "$" + twoDecimals.format(t / 1000) + "k"; }
+
+      // Rows of items, sorted from the smallest value to the largest, cities with no sales last.
+      function sortItems(items) {
+        return items.sort(function (a, b) {
+          if (a.value === null || b.value === null) return (a.value === null) - (b.value === null) || a.label.localeCompare(b.label);
+          return a.value - b.value || a.label.localeCompare(b.label);
+        });
+      }
+      // Flags every item whose compare value equals the smallest; returns them.
+      function markLowest(items, compare) {
+        var best = null;
+        items.forEach(function (it) { if (it.value !== null && (best === null || compare(it) < best)) best = compare(it); });
+        var tops = items.filter(function (it) { return it.value !== null && compare(it) === best; });
+        tops.forEach(function (it) { it.top = true; });
+        return tops;
+      }
+
+      // ---------- Q7 ----------
+      var q7 = { beds: $("q7-beds") };
+      function renderQ7() {
+        var beds = Number(q7.beds.value);
+        var groups = byCity(function (i) { return D.beds[i] === beds && D.price[i] >= PRICE_MIN && D.price[i] <= PRICE_MAX; },
+          function (i) { return D.price[i]; });
+        var total = 0;
+        var items = groups.map(function (g, c) {
+          total += g.length;
+          var has = g.length > 0, v = has ? roundHalfUp(median(g)) : null;
+          return {
+            label: D.cities[c], sales: g.length, value: v, top: false,
+            text: has ? money.format(v) : "No sales",
+            tip: has ? D.cities[c] + ": median " + money.format(v) + " from " + plural(g.length, "sale", "sales") : D.cities[c] + ": no sales with this many bedrooms"
+          };
+        });
+        var empty = total === 0;
+        show($("q7-empty"), empty); show($("q7-chart"), !empty);
+        if (empty) { $("q7-answer").textContent = "No sales match these settings"; return; }
+        sortItems(items);
+        var tops = markLowest(items, function (it) { return it.value; });
+        drawBars($("q7-bars"), $("q7-axis"), items, compactMoney);
+        var what = "homes with exactly " + plural(beds, "bedroom", "bedrooms");
+        $("q7-answer").innerHTML = tops.length === 1
+          ? "For " + what + ", the lowest median price is in <span class=\"accent\">" + esc(tops[0].label) + "</span>: " + money.format(tops[0].value) +
+            " (" + plural(tops[0].sales, "sale", "sales") + ")."
+          : "For " + what + ", the lowest median price is " + money.format(tops[0].value) + ", shared by <span class=\"accent\">" +
+            esc(names(tops.map(function (t) { return t.label + " (" + plural(t.sales, "sale", "sales") + ")"; }))) + "</span>.";
+      }
+
+      // ---------- Q8 ----------
+      var q8 = { min: $("q8-min"), max: $("q8-max") };
+      function renderQ8() {
+        var typedMin = numberOf(q8.min), typedMax = numberOf(q8.max);
+        // The scope always applies: a wider range is cut back to $10,000 to $5,000,000.
+        var lo = Math.max(typedMin === null ? PRICE_MIN : typedMin, PRICE_MIN);
+        var hi = Math.min(typedMax === null ? PRICE_MAX : typedMax, PRICE_MAX);
+        var clamp = $("q8-clamp");
+        var narrowed = (typedMin !== null && typedMin < PRICE_MIN) || (typedMax !== null && typedMax > PRICE_MAX);
+        clamp.textContent = narrowed ? "Your range goes past the price scope, so it was cut back to " + money.format(lo) + " to " + money.format(hi) +
+          ". Sales under $10,000 or over $5,000,000 are never counted." : "";
+        show(clamp, narrowed);
+        var groups = byCity(function (i) { return D.price[i] >= lo && D.price[i] <= hi; },
+          function (i) { return D.dom[i]; });
+        var total = 0;
+        var items = groups.map(function (g, c) {
+          total += g.length;
+          var has = g.length > 0, v = has ? median(g) : null;
+          return {
+            label: D.cities[c], sales: g.length, value: v, top: false,
+            text: has ? oneDecimal.format(v) + " days" : "No sales",
+            tip: has ? D.cities[c] + ": median " + oneDecimal.format(v) + " days on market from " + plural(g.length, "sale", "sales") : D.cities[c] + ": no sales in this price range"
+          };
+        });
+        var empty = total === 0;
+        show($("q8-empty"), empty); show($("q8-chart"), !empty);
+        if (empty) { $("q8-answer").textContent = "No sales match these settings"; return; }
+        sortItems(items);
+        var tops = markLowest(items, function (it) { return it.value; });
+        drawBars($("q8-bars"), $("q8-axis"), items, function (t) { return oneDecimal.format(t) + (t === 0 ? "" : " d"); });
+        var range = "sales priced " + money.format(lo) + " to " + money.format(hi);
+        $("q8-answer").innerHTML = tops.length === 1
+          ? "For " + range + ", the shortest median time on market is in <span class=\"accent\">" + esc(tops[0].label) + "</span>: " +
+            oneDecimal.format(tops[0].value) + " days (" + plural(tops[0].sales, "sale", "sales") + " used)."
+          : "For " + range + ", the shortest median time on market is " + oneDecimal.format(tops[0].value) + " days, shared by <span class=\"accent\">" +
+            esc(names(tops.map(function (t) { return t.label + " (" + plural(t.sales, "sale", "sales") + " used)"; }))) + "</span>.";
+      }
+
+      // ---------- Q9 ----------
+      var q9 = { city: $("q9-city"), year: $("q9-year") };
+      function renderQ9() {
+        var city = Number(q9.city.value), year = Number(q9.year.value);
+        var counts = MONTHS.map(function () { return 0; }), total = 0;
+        for (var i = 0; i < D.rows; i++) {
+          if (D.city[i] === city && D.year[i] === year) { counts[D.month[i] - 1]++; total++; }
+        }
+        var empty = total === 0;
+        show($("q9-empty"), empty); show($("q9-chart"), !empty);
+        if (empty) { $("q9-answer").textContent = "No sales match these settings"; return; }
+        var top = Math.max.apply(null, counts);
+        var busiest = MONTHS.filter(function (m, k) { return counts[k] === top; });
+        var cityName = D.cities[city];
+        $("q9-answer").innerHTML = busiest.length === 1
+          ? "In " + esc(cityName) + " in " + year + ", the busiest month was <span class=\"accent\">" + busiest[0] + "</span> with " + plural(top, "sale", "sales") + " (of " + count.format(total) + " in the year)."
+          : "In " + esc(cityName) + " in " + year + ", the busiest months were tied: <span class=\"accent\">" + names(busiest) + "</span>, with " + plural(top, "sale", "sales") + " each (of " + count.format(total) + " in the year).";
+        drawColumns($("q9-plot"), $("q9-yaxis"), counts.map(function (n, k) {
+          return { n: n, top: n === top, text: n, tip: MONTHS[k] + " " + year + ": " + plural(n, "sale", "sales"), month: MONTHS[k] };
+        }), top, true);
+        $("q9-xaxis").innerHTML = MONTHS.map(function (m) { return "<span>" + m.slice(0, 3) + "</span>"; }).join("");
+      }
+
+      // Column chart used by Q9 and Q10. cols: { n, top, text, tip }. When showCounts is set the count is written above each column.
+      function drawColumns(plot, yaxis, cols, maxN, showCounts) {
+        var axisMax = niceMax(maxN), ticks = [0, axisMax / 2, axisMax];
+        var grid = '<div class="gridlines" aria-hidden="true">' + ticks.map(function (t) {
+          return '<i style="bottom:' + (t / axisMax) * 100 + '%"></i>';
+        }).join("") + "</div>";
+        plot.innerHTML = grid + '<div class="col-cols">' + cols.map(function (c) {
+          return '<div class="col-col' + (c.top ? " is-top" : "") + '" title="' + esc(c.tip) + '" data-count="' + c.n + '"' + (c.top ? ' data-top="true"' : "") +
+            (c.month ? ' data-month="' + c.month + '"' : "") + ">" +
+            (showCounts ? '<span class="col-count">' + c.n + "</span>" : "") +
+            '<span class="col-bar" style="height:' + (c.n / axisMax) * 100 + '%"></span></div>';
+        }).join("") + "</div>";
+        yaxis.innerHTML = ticks.map(function (t) { return '<span style="bottom:' + (t / axisMax) * 100 + '%">' + oneDecimal.format(t) + "</span>"; }).join("");
+        // The count label sits above its column, so reserve room for it inside the plot.
+        if (showCounts) plot.querySelectorAll(".col-bar").forEach(function (b) { b.style.height = "calc((100% - 1.25rem) * " + parseFloat(b.style.height) / 100 + ")"; });
+      }
+
+      // ---------- Q10 ----------
+      var q10 = { campus: $("q10-campus"), budget: $("q10-budget"), beds: $("q10-beds") };
+      function renderQ10() {
+        var campus = Number(q10.campus.value);
+        var typedBudget = numberOf(q10.budget), typedBeds = numberOf(q10.beds);
+        var budget = Math.min(typedBudget === null ? PRICE_MAX : typedBudget, PRICE_MAX);
+        var minBeds = typedBeds === null ? -Infinity : typedBeds;
+        var clamp = $("q10-clamp");
+        var capped = typedBudget !== null && typedBudget > PRICE_MAX;
+        clamp.textContent = capped ? "Your budget is above the price scope, so it was cut back to " + money.format(PRICE_MAX) + ". Sales over $5,000,000 are never counted." : "";
+        show(clamp, capped);
+        var miles = [];
+        for (var i = 0; i < D.rows; i++) {
+          if (D.campus[i] === campus && D.price[i] >= PRICE_MIN && D.price[i] <= budget && D.beds[i] >= minBeds) miles.push(D.miles[i]);
+        }
+        var empty = miles.length === 0;
+        show($("q10-empty"), empty); show($("q10-chart"), !empty);
+        if (empty) { $("q10-answer").textContent = "No sales match these settings"; return; }
+        var med = median(miles);
+        $("q10-answer").innerHTML = "<span class=\"accent\">" + plural(miles.length, "sale matches", "sales match") + "</span>. The median distance to campus is " +
+          twoDecimals.format(med) + " miles.";
+        // 1-mile bins from 0 to the farthest home in the whole dataset, the same for every setting.
+        var BIN = 1, xMax = Math.ceil(D.miles.reduce(function (a, b) { return Math.max(a, b); }, 0) / BIN) * BIN;
+        var nBins = Math.round(xMax / BIN), bins = [];
+        for (var b = 0; b < nBins; b++) bins.push(0);
+        miles.forEach(function (m) { bins[Math.min(Math.floor(m / BIN), nBins - 1)]++; });
+        var top = Math.max.apply(null, bins);
+        drawColumns($("q10-plot"), $("q10-yaxis"), bins.map(function (n, b) {
+          return { n: n, top: false, tip: twoDecimals.format(b * BIN) + " to under " + twoDecimals.format((b + 1) * BIN) + " miles: " + plural(n, "sale", "sales") };
+        }), top, false);
+        var pct = (med / xMax) * 100;
+        var line = document.createElement("div");
+        line.className = "median-line" + (pct > 60 ? " is-right" : "");
+        line.style.left = pct + "%";
+        line.setAttribute("data-median", med);
+        line.innerHTML = "<b>Median " + twoDecimals.format(med) + " mi</b>";
+        $("q10-plot").appendChild(line);
+        var ticksHtml = "";
+        for (var t = 0; t <= xMax; t += 2) ticksHtml += '<span style="left:' + (t / xMax) * 100 + '%">' + t + "</span>";
+        $("q10-xaxis").innerHTML = ticksHtml;
+      }
+
+      function sortedDistinct(arr) {
+        var seen = {};
+        arr.forEach(function (v) { if (v !== null) seen[v] = true; });
+        return Object.keys(seen).map(Number).sort(function (a, b) { return a - b; });
+      }
+      function indexOfText(list, text) { var k = list.indexOf(text); return k < 0 ? 0 : k; }
+
+      function start() {
+        var scoped = [];
+        for (var i = 0; i < D.rows; i++) if (D.price[i] >= PRICE_MIN && D.price[i] <= PRICE_MAX) scoped.push(D.beds[i]);
+        var bedsList = sortedDistinct(scoped);
+        fillSelect(q7.beds, bedsList.map(function (b) { return { value: b, text: b === 1 ? "1 bedroom" : b + " bedrooms" }; }), bedsList.indexOf(3) >= 0 ? 3 : bedsList[0]);
+        fillSelect(q9.city, D.cities.map(function (c, k) { return { value: k, text: c }; }), indexOfText(D.cities, "Champaign, IL"));
+        var years = sortedDistinct(D.year);
+        fillSelect(q9.year, years.map(function (y) { return { value: y, text: y }; }), years.indexOf(2025) >= 0 ? 2025 : years[years.length - 1]);
+        fillSelect(q10.campus, D.campuses.map(function (c, k) { return { value: k, text: c }; }), indexOfText(D.campuses, "University of Illinois Urbana-Champaign"));
+        q7.beds.addEventListener("change", renderQ7);
+        [q8.min, q8.max].forEach(function (el) { el.addEventListener("input", renderQ8); });
+        q9.city.addEventListener("change", renderQ9);
+        q9.year.addEventListener("change", renderQ9);
+        q10.campus.addEventListener("change", renderQ10);
+        [q10.budget, q10.beds].forEach(function (el) { el.addEventListener("input", renderQ10); });
+        renderQ7(); renderQ8(); renderQ9(); renderQ10();
+        document.documentElement.setAttribute("data-interactive-ready", "true");
+      }
+
+      fetch(DATA_URL)
+        .then(function (r) {
+          if (!r.ok) throw new Error("HTTP " + r.status);
+          return r.json();
+        })
+        .then(function (d) { D = d; start(); })
+        .catch(function () {
+          ["q7", "q8", "q9", "q10"].forEach(function (q) {
+            $(q + "-answer").textContent = "The data could not be loaded. Open data/interactive_sales_rows.json to see it.";
+          });
         });
     })();
   </script>

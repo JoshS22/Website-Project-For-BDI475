@@ -43,6 +43,29 @@ Copy this outline for each entry:
   - Paths are all relative, and every file name matches its case. The live site could not be reached from the agent's sandbox, so the live URL in the README has not been confirmed in a browser.
 
 <<<<<<< HEAD
+## 2026-12-08: Interactive sections Q7 to Q10
+
+- **Asked:** The prompt below, in full. (It says "This plan is approved": the plan was described and approved earlier in the session, and that earlier message is not part of this record.)
+
+> Read AGENTS.md again. This plan is approved.
+>
+> Add sections Q7–Q10. Their charts AND written answers must recompute from the data every time a setting changes. Nothing hard-coded. Ranges include their end values. In Q7, Q8 and Q10 the price scope always applies: never count a sale under $10,000 or over $5,000,000, even if a visitor types a wider range.
+>
+> - Q7: a bedroom selector (exactly that many beds). Bar chart of every city's median valid price, with each city's number of sales in the labels and tooltip. The lowest city (all ties) in the accent color and named in the text.
+> - Q8: number inputs for minimum and maximum price (any amount can be typed). Bar chart of every city's median days on market with the number of sales used. The shortest city (all ties) highlighted and named.
+> - Q9: selectors for city and year. Use ALL rows with a sale_date (no price rule). Column chart of sales in each month January–December, showing months with zero sales too. Name the busiest month (all ties).
+> - Q10: selectors for campus area, a number input for maximum budget, and a number input for minimum bedrooms (beds >= value). Show the median miles_to_campus and the number of matching sales, with a histogram of miles_to_campus and the median drawn as a vertical line.
+> If nothing matches, show a friendly "No sales match these settings" message instead of an empty chart.
+>
+> Test and show me the results: Q8 with max $400,000 includes a sale of exactly $400,000; Q8 with max $99,000,000 still excludes sales over $5,000,000; Q9 for Champaign, IL in 2025; and two settings for each of Q7–Q10 checked against pandas. Log this prompt and open a PR titled "Add interactive Q7–Q10".
+
+- **Agent produced:** `scripts/make_interactive_rows.py`, which writes `data/interactive_sales_rows.json` (35,442 rows, about 1 MB: city, campus, beds, price, days on market, sale year and month, miles to campus). Four new sections in `index.html`, Q7 to Q10, whose charts and written answers are recomputed in the browser from those rows each time a setting changes. Ties are all highlighted and all named. Every price-scoped section uses $10,000 to $5,000,000 inclusive, and says so when a typed range was cut back. When nothing matches, the section shows "No sales match these settings". Also `scripts/check_interactive.py` (pandas, reads the CSV directly) and `scripts/check_interactive.js` (drives the page in headless Chromium and compares), and the README sections for both.
+- **Checked or changed:** The check ran 42 comparisons, and all pass: Q7 for every bedroom count (19 settings) against pandas, Q8 for six ranges, Q9 for three city and year pairs and a tie, Q10 for three settings and one with no matches. Highlights: Q8 with a maximum of $400,000 counts 12,954 sales, 253 more than a maximum of $399,999, and those 253 are the sales at exactly $400,000. Q8 with a maximum of $99,000,000 counts 28,028 sales, the same as $5,000,000, and the 11 sales over $5,000,000 that have both dates are not counted. Champaign, IL in 2025 has 717 sales, busiest in June with 86. Things that went wrong and were fixed:
+  - The first version of the check ran my phone-width test and found a horizontal scroll (the page was 402 px wide in a 360 px window). The cause was the long campus names in the Q10 selector. Fixed by letting the control shrink to the screen.
+  - The first run of the check had two failures that were mistakes in the check, not the page: it expected 28,039 sales for the scoped Q8 total, but that number still included the 11 sales over $5,000,000. The correct figure is 28,028. The check was fixed, and the page was not changed.
+  - A command that started a separate web server was blocked, so the check now serves the repository itself while it runs.
+=======
+<<<<<<< HEAD
 ## 2026-12-08: Rebuild page with Q1-Q6 computed in the browser
 
 - **Asked:** "Read AGENTS.md again. This plan is approved.
@@ -101,4 +124,5 @@ Cross-check Q1 and Q5 with SQL on the SQLite file.
 Show me the answer key in a table, update scripts/README.md, add an AGENT_LOG.md entry with this exact prompt, and open a pull request titled "Add compact site data and Q1–Q6 answer key"."
 - **Agent produced:** `scripts/make_site_data.py` (writes `data/sales_compact.json`: 35,442 rows, column arrays, 4.0 MB, about 1 MB compressed) and `scripts/answer_key.py` (writes `docs/answer_key.json`). Updated `scripts/README.md` and the main README's rerun list.
 - **Checked or changed:** Both scripts give identical output on a second run. The compact file's blank counts match the data description sheet (for example 6,180 blank list dates, 6 blank sale dates). Q1 and Q5 medians were recomputed in SQL on the SQLite file and match for all 18 cities and 11 campus areas. Note: the old pages still use the "$10,000 or more" rule; they were not changed in this step, so they do not yet use the $5,000,000 upper limit.
+>>>>>>> origin/main
 >>>>>>> origin/main
