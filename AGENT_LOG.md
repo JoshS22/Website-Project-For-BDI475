@@ -42,6 +42,27 @@ Copy this outline for each entry:
   - Checked, not changed: the data description sheet's city table uses sales of $1,000 or more, and the page uses $10,000. Ann Arbor is $571,000 in the sheet and $572,000 on the page. The README now says so.
   - Paths are all relative, and every file name matches its case. The live site could not be reached from the agent's sandbox, so the live URL in the README has not been confirmed in a browser.
 
+<<<<<<< HEAD
+## 2026-12-08: Rebuild page with Q1-Q6 computed in the browser
+
+- **Asked:** "Read AGENTS.md again. This plan is approved.
+
+Rebuild index.html so it loads data/sales_compact.json once (show a "Loading home sales data…" message until it's ready) and computes every number in JavaScript. Use Chart.js from a CDN for all charts. Write one shared median helper that matches pandas (the average of the two middle values) and parse dates as UTC so days on market is never off by one.
+
+Add sections labeled Q1 to Q6. Each has the question, a written answer with the exact numbers, and a chart with key values labeled on the bars (use the chartjs-plugin-datalabels plugin) and in tooltips:
+- Q1 horizontal bar: median valid price of all 18 cities, the top city in an accent color, the rest in a muted color.
+- Q2 grouped bar: mean vs median per city (all rows), plus 1–2 sentences on what causes the largest gap (name the sale).
+- Q3 slope chart (a line chart with two x positions, "All rows" and "Valid prices", y = rank with 1 at the top): cities that moved are highlighted, and the text lists each change.
+- Q4 diverging bar: % change 2024→2025 by campus area, increases and decreases in different colors.
+- Q5 bar: median days on market by campus area, slowest and every tied fastest area highlighted.
+- Q6 bar: tax as % of sale price by campus area, highest and lowest highlighted.
+Q1–Q6 must always use the full dataset and never respond to any filter added later.
+Format numbers like $410,000 and 7.6%.
+
+Keep the existing distance-to-campus and Illinois sections, but update them to the new $10,000–$5,000,000 rule. When done, compare every Q1–Q6 number on the page with docs/answer_key.json and list any differences, then fix them. Log this prompt in AGENT_LOG.md and open a PR titled "Rebuild page with Q1–Q6 computed in the browser"."
+- **Agent produced:** `scripts/make_sales_compact.py` and `data/sales_compact.json` (neither existed), and a rebuilt `index.html` with Q1-Q6, the distance chart and the Illinois tables, all computed in the browser with one shared pandas-style median and UTC date parsing. README updated.
+- **Checked or changed:** `docs/answer_key.json` does not exist in the repository, so the comparison with it could not be done. Instead every Q1-Q6 and distance number was recomputed independently with pandas: no differences. The agent's first Q2 sentence blamed the largest gap (Charlottesville) on its top $10,000,000 sale; the numbers showed that sale explains only $3,318 of the $180,161 gap, so the text was rewritten to say it is a long tail of sales over $5,000,000, and to name the $81,510,000 Athens sale as the most extreme one. Under the new rule no city changes rank in Q3.
+=======
 ## 2026-12-08: Comparison, sortable table, dark mode, responsive layout and methods
 
 - **Asked:** "Read AGENTS.md again. This plan is approved.
@@ -80,3 +101,4 @@ Cross-check Q1 and Q5 with SQL on the SQLite file.
 Show me the answer key in a table, update scripts/README.md, add an AGENT_LOG.md entry with this exact prompt, and open a pull request titled "Add compact site data and Q1–Q6 answer key"."
 - **Agent produced:** `scripts/make_site_data.py` (writes `data/sales_compact.json`: 35,442 rows, column arrays, 4.0 MB, about 1 MB compressed) and `scripts/answer_key.py` (writes `docs/answer_key.json`). Updated `scripts/README.md` and the main README's rerun list.
 - **Checked or changed:** Both scripts give identical output on a second run. The compact file's blank counts match the data description sheet (for example 6,180 blank list dates, 6 blank sale dates). Q1 and Q5 medians were recomputed in SQL on the SQLite file and match for all 18 cities and 11 campus areas. Note: the old pages still use the "$10,000 or more" rule; they were not changed in this step, so they do not yet use the $5,000,000 upper limit.
+>>>>>>> origin/main
