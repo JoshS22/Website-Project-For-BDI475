@@ -12,10 +12,11 @@ https://joshs22.github.io/Website-Project-For-BDI475/
 
 | Path | What it is |
 |---|---|
-| `index.html` | The site: one page, with its charts and tables drawn from the JSON files in `data/` |
+| `index.html` | The site: one page that loads `data/sales_compact.json` once and computes every number and chart (Chart.js) in the browser |
 | `data/college_town_home_sales.csv` | The dataset, version 1.0: 35,442 rows. The scripts read this file. |
 | `data/college_town_home_sales.xlsx`, `.sqlite`, `.duckdb`, `.parquet` | The same data in Excel, SQLite, DuckDB and Parquet formats, with identical values |
-| `data/site_summary.json`, `city_median_sale_price.json`, `distance_median_sale_price.json`, `university_summary.json` | The four files the site reads. Scripts make them from the CSV. |
+| `data/sales_compact.json` | The one file the site reads: every row, only the columns the page needs. Made from the CSV by `scripts/make_sales_compact.py`. |
+| `data/site_summary.json`, `city_median_sale_price.json`, `distance_median_sale_price.json`, `university_summary.json` | Earlier summary files. The page no longer reads them. |
 | `docs/data_description_sheet.md` | What every column means, and five problems in the data |
 | `scripts/` | The four scripts that make the JSON files |
 | `AGENTS.md` | Project instructions for the AI coding agent |
@@ -27,6 +28,8 @@ Nothing in the five dataset files has been changed. The site uses only the CSV, 
 ## Data notes
 
 The figures use the rows as collected. No rows were deduplicated, filled in or corrected. The only cleaning steps are the ones in the data description sheet.
+
+**Valid price rule (current page).** The page counts a sale as valid when its price is $10,000 to $5,000,000. 40 sales are under $10,000 and 31 are over $5,000,000, so 35,371 of 35,442 rows are valid. Q1, Q4 and Q6, the distance chart and the Illinois median prices use valid prices; Q2 and Q3 also show all rows. The older notes below describe the earlier $10,000-only rule.
 
 **Rows left out.** The dataset has 35,442 rows. The 40 sales under $10,000 are left out of every median sale price and every distance band. They are still counted in the university table's Sales column, which counts every row (35,442 in total). The summary card counts the 35,402 sales of $10,000 or more.
 
@@ -52,9 +55,10 @@ The figures use the rows as collected. No rows were deduplicated, filled in or c
 
 ## Rerunning the scripts
 
-The site reads four JSON files made from the CSV. To remake them, run these from the repository root. The scripts find the files by their own location, so the folder you run them from does not matter.
+The site reads `data/sales_compact.json`. To remake it, run this from the repository root (the four older summary scripts below still work but their files are no longer used by the page). The scripts find the files by their own location, so the folder you run them from does not matter.
 
 ```bash
+python3 scripts/make_sales_compact.py
 python3 scripts/make_site_summary.py
 python3 scripts/make_city_median_prices.py
 python3 scripts/make_university_summary.py
