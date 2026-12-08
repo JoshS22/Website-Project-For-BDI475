@@ -41,3 +41,18 @@ Copy this outline for each entry:
   - `scripts/README.md` said the CSV is 9 MB. It is 8.7 MB. Fixed.
   - Checked, not changed: the data description sheet's city table uses sales of $1,000 or more, and the page uses $10,000. Ann Arbor is $571,000 in the sheet and $572,000 on the page. The README now says so.
   - Paths are all relative, and every file name matches its case. The live site could not be reached from the agent's sandbox, so the live URL in the README has not been confirmed in a browser.
+
+## 2026-12-08: Comparison, sortable table, dark mode, responsive layout and methods
+
+- **Asked:** "Read AGENTS.md again. This plan is approved.
+
+1. Side-by-side comparison: two dropdowns to pick two campus areas or two cities, and two columns comparing median sale price, number of sales, median days on market and median miles to campus, plus a small grouped bar chart.
+2. A sortable results table of the filtered sales (paginated, for example 25 per page). Clicking a header sorts it, and clicking again reverses it. Show the sort with SVG icons (not text arrow characters), and set aria-sort.
+3. A light/dark toggle that remembers the choice and defaults to the system setting. Charts, tooltips, axis text, map tiles, and every control must stay readable in both, and charts redraw when the theme changes.
+4. A responsive layout for desktop, tablet and phone. At 375px wide nothing scrolls sideways: tables scroll inside their own box, and controls stack.
+5. A \"Data and methods\" section stating: the $10,000–$5,000,000 price rule and why (it removes the $0 sale and errors, plus 31 sales over $5M up to $81.5M); that days on market is contract_date − list_date with both dates required and blanks never zero; how blanks in garage/basement/fireplace are treated as Unknown; the Q6 tax rule; that listing_id is the key and addresses are never deduplicated; that Q2, Q3 and Q9 use all rows; and the dataset citation from README.md. Add a note that the charts were made with Claude Code, with today's date.
+
+Then test the page in a headless browser at 375px, 768px and 1440px in both themes, and report any problems. Log this prompt and open a PR titled \"Add comparison, sortable table, dark mode, responsive layout and methods\"."
+  A second message, sent while the agent was working, pasted the course's rules for the graded questions (price scope, days on market, the Q6 tax rule, which questions use all rows). It was the answer to the agent's question about what Q2, Q3, Q6 and Q9 meant, because nothing in the repository defined them.
+- **Agent produced:** `scripts/make_sales_table.py` and `data/sales_table.json` (35,371 sales from $10,000 to $5,000,000, with the counts the Methods section quotes). A comparison of two campus areas or cities with a table and a grouped bar chart drawn in SVG. A sortable sales table with 25 rows per page, price, bedroom and campus-area filters, SVG sort icons and `aria-sort`. A light/dark toggle that saves the choice and follows the system setting. A responsive layout. A Data and methods section whose numbers are filled in from the JSON.
+- **Checked or changed:** The comparison figures for Illinois and Michigan matched a separate Python calculation from the CSV. In a headless browser at 375, 768 and 1440 pixels, in both themes: no console errors, no failed requests and no sideways page scroll. The first version's sales table was cut off at 1440 pixels, so the page was widened and the address column allowed to wrap. Things that needed attention: the request referred to Q2, Q3, Q6 and Q9 and to a map and filters that did not exist, so the agent asked rather than inventing a tax rule. The page has no map, so there are no map tiles to check.
