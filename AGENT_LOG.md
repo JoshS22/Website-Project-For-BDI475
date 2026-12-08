@@ -41,3 +41,28 @@ Copy this outline for each entry:
   - `scripts/README.md` said the CSV is 9 MB. It is 8.7 MB. Fixed.
   - Checked, not changed: the data description sheet's city table uses sales of $1,000 or more, and the page uses $10,000. Ann Arbor is $571,000 in the sheet and $572,000 on the page. The README now says so.
   - Paths are all relative, and every file name matches its case. The live site could not be reached from the agent's sandbox, so the live URL in the README has not been confirmed in a browser.
+
+## 2026-12-08: Compact site data and Q1–Q6 answer key
+
+- **Asked:** "Read AGENTS.md and docs/data_description_sheet.md again. The plan below is approved, so you don't need to wait for my approval on it.
+
+We are expanding the site to answer graded questions Q1–Q10. New rules for the whole site:
+- "Valid price" = sale_price from $10,000 to $5,000,000, inclusive (this replaces the old "$10,000 or more" rule).
+- Campus area = the university column (11 values). City = city + ", " + state (18 values).
+- Days on market = contract_date minus list_date in days, only on rows with BOTH dates. A blank is never zero.
+- Year and month come from sale_date. Use medians unless told otherwise. listing_id is the key; never deduplicate by address. Report every tied city or campus area.
+
+Step 1. Write scripts/make_site_data.py (standard library only, like the other scripts) that writes data/sales_compact.json with only the columns the browser needs: listing_id, city+state, university, sale_price, sale_date, list_date, contract_date, beds, baths, living_area_sqft, year_built, miles_to_campus, latitude, longitude, has_garage, has_basement, has_fireplace, tax_annual_amount. Keep blanks as null (not 0). Keep the file small (short keys or column arrays). Include ALL 35,442 rows, because Q2, Q3 and Q9 use all rows.
+
+Step 2. Write scripts/answer_key.py that computes Q1–Q6 from the CSV and writes docs/answer_key.json:
+Q1 median valid price per city, highest city.
+Q2 all rows: mean and median per city, gap = (mean − median)/median, largest gap, and the sales that cause it.
+Q3 rank cities by mean price with all rows and with valid prices (rank 1 = highest); every city that changes rank and by how many positions.
+Q4 per campus area, % change in median valid price from 2024 to 2025; largest increase; all decreases.
+Q5 per campus area, median days on market (valid prices); slowest and fastest, including ties.
+Q6 per campus area, sum(tax_annual_amount)/sum(sale_price) using valid prices with tax > 0 and tax < 10% of sale price; highest and lowest.
+Cross-check Q1 and Q5 with SQL on the SQLite file.
+
+Show me the answer key in a table, update scripts/README.md, add an AGENT_LOG.md entry with this exact prompt, and open a pull request titled "Add compact site data and Q1–Q6 answer key"."
+- **Agent produced:** `scripts/make_site_data.py` (writes `data/sales_compact.json`: 35,442 rows, column arrays, 4.0 MB, about 1 MB compressed) and `scripts/answer_key.py` (writes `docs/answer_key.json`). Updated `scripts/README.md` and the main README's rerun list.
+- **Checked or changed:** Both scripts give identical output on a second run. The compact file's blank counts match the data description sheet (for example 6,180 blank list dates, 6 blank sale dates). Q1 and Q5 medians were recomputed in SQL on the SQLite file and match for all 18 cities and 11 campus areas. Note: the old pages still use the "$10,000 or more" rule; they were not changed in this step, so they do not yet use the $5,000,000 upper limit.
