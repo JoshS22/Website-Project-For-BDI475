@@ -12,12 +12,12 @@ https://joshs22.github.io/Website-Project-For-BDI475/
 
 | Path | What it is |
 |---|---|
-| `index.html` | The site: one page, with its charts and tables drawn from the JSON files in `data/` |
+| `index.html` | The site: one page, with its charts and tables drawn from the JSON files in `data/`, plus an "Explore the data" section with filters, a Leaflet map (loaded from a CDN) and shareable links |
 | `data/college_town_home_sales.csv` | The dataset, version 1.0: 35,442 rows. The scripts read this file. |
 | `data/college_town_home_sales.xlsx`, `.sqlite`, `.duckdb`, `.parquet` | The same data in Excel, SQLite, DuckDB and Parquet formats, with identical values |
-| `data/site_summary.json`, `city_median_sale_price.json`, `distance_median_sale_price.json`, `university_summary.json` | The four files the site reads. Scripts make them from the CSV. |
+| `data/site_summary.json`, `city_median_sale_price.json`, `distance_median_sale_price.json`, `university_summary.json`, `explore_sales.json` | The five files the site reads. Scripts make them from the CSV. |
 | `docs/data_description_sheet.md` | What every column means, and five problems in the data |
-| `scripts/` | The four scripts that make the JSON files |
+| `scripts/` | The five scripts that make the JSON files |
 | `AGENTS.md` | Project instructions for the AI coding agent |
 | `AGENT_LOG.md` | The log of work with the AI coding agent |
 | `.github/workflows/pages.yml` | Publishes the repository's files to GitHub Pages each time main is pushed. Nothing is built. |
@@ -52,18 +52,20 @@ The figures use the rows as collected. No rows were deduplicated, filled in or c
 
 ## Rerunning the scripts
 
-The site reads four JSON files made from the CSV. To remake them, run these from the repository root. The scripts find the files by their own location, so the folder you run them from does not matter.
+The site reads five JSON files made from the CSV. To remake them, run these from the repository root. The scripts find the files by their own location, so the folder you run them from does not matter.
 
 ```bash
 python3 scripts/make_site_summary.py
 python3 scripts/make_city_median_prices.py
 python3 scripts/make_university_summary.py
 python3 scripts/make_distance_median_prices.py
+python3 scripts/make_explore_data.py
 ```
 
 - `scripts/make_site_summary.py` writes `data/site_summary.json`: the summary cards at the top of the page.
 - `scripts/make_city_median_prices.py` writes `data/city_median_sale_price.json`: the median sale price by city chart.
 - `scripts/make_distance_median_prices.py` writes `data/distance_median_sale_price.json`: the median sale price by distance to campus.
+- `scripts/make_explore_data.py` writes `data/explore_sales.json`: one compact entry per sale of $10,000 or more (blank values are -1, never 0), plus each campus area's map position (the median latitude and longitude of its sales). The filters in "Explore the data" run on it in the browser.
 - `scripts/make_university_summary.py` writes `data/university_summary.json`: the table of 11 universities and the Champaign, Urbana and Savoy table.
 
 All four use only Python's standard library. Running them again on the same CSV gives the same files, and the dataset files are never changed.

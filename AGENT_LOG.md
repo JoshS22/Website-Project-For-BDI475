@@ -41,3 +41,19 @@ Copy this outline for each entry:
   - `scripts/README.md` said the CSV is 9 MB. It is 8.7 MB. Fixed.
   - Checked, not changed: the data description sheet's city table uses sales of $1,000 or more, and the page uses $10,000. Ann Arbor is $571,000 in the sheet and $572,000 on the page. The README now says so.
   - Paths are all relative, and every file name matches its case. The live site could not be reached from the agent's sandbox, so the live URL in the README has not been confirmed in a browser.
+
+## 2026-12-08: Explore the data section: filters, map, range slider, feature filters, shareable links
+
+- **Asked:** "Read AGENTS.md again. This plan is approved.
+
+Add an "Explore the data" section with filters. The filters change the Explore section, but never Q1–Q6.
+1. Filters for campus area or city, year, number of bedrooms, and price range (min/max number inputs). Key-number cards (median sale price, number of sales, median days on market) that update automatically.
+2. A Leaflet map (from a CDN) with one marker per campus area, placed at the median latitude/longitude of its sales. Clicking a marker filters the Explore charts and key numbers to that area. A "Clear map selection" button resets it. Use map tiles with a dark version for dark mode.
+3. A living-area (sq ft) range filter with a two-handle draggable slider AND min/max number inputs that stay in sync both ways.
+4. Garage, basement, and fireplace filters, each with Any / Yes / No / Unknown. Blank means Unknown, never No.
+5. Save every filter, the map selection, and the Q7–Q10 settings in the URL query string, so opening a copied link restores the same view. Add a "Copy link" button.
+6. At least one Explore chart (for example a median price by city bar chart that follows the filters).
+
+Log this prompt and open a PR titled "Add filters, map, range slider, feature filter and shareable links"."
+- **Agent produced:** `scripts/make_explore_data.py`, which writes `data/explore_sales.json` (35,402 sales of $10,000 or more in compact columns, plus each campus area's median latitude/longitude). A new "Explore the data" section in `index.html` with the filters, key-number cards, a Leaflet map (light tiles, dark tiles in dark mode), a two-handle living-area slider synced with number boxes, Any/Yes/No/Unknown feature filters, a median-price-by-city chart that follows the filters, and "Copy link", "Reset all filters" and "Clear map selection" buttons. Filters are saved in the query string. The existing sections were not touched. The README lists the new script and file.
+- **Checked or changed:** Compared the cards with a separate calculation from the CSV for three views (all sales: $410,000 / 35,402 / 11 days; University of Michigan: $572,000 / 3,009 / 7 days; and a view with year, bedrooms, price, living area, garage, basement and fireplace all set: $442,500 / 34 / 10 days). They matched. Opening a copied link in a fresh page restored the same cards, chart, slider and map marker. The first version only highlighted the selected marker after the map moved, so a restored link showed no highlighted marker; I reordered it and rechecked. The prompt mentions Q1–Q6 and Q7–Q10, but the page has no sections with those labels and no Q7–Q10 settings, so nothing was saved for them. Other query parameters are left alone, so such settings can be added later. The map tiles could not be loaded in the agent's sandbox, so the tile images were not seen; the tile addresses requested for light and dark mode were checked.
