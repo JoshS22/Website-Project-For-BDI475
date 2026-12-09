@@ -4,8 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>College-Town Home Sales</title>
-  <!-- An empty icon, so the browser doesn't log an error looking for favicon.ico -->
-  <link rel="icon" href="data:,">
+  <meta name="description" content="Home sale prices, days on market and distance to campus around US university campuses, computed in your browser from the College-town home sales dataset.">
+  <meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#171612" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <noscript><style>#load-status { display: none; }</style></noscript>
   <!-- Free Google Fonts: Fraunces for headings, Inter for everything else. If they cannot load, the fallback fonts below are used. -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -150,10 +154,9 @@
     .axis-ticks { position: relative; height: 1rem; }
     .axis-ticks span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
     .axis-ticks span:first-child { transform: none; }
+    .axis-ticks span:last-child { transform: translateX(-100%); }
     .gridlines { position: absolute; inset: 0; pointer-events: none; }
     .gridlines i { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--gridline); }
-    .chart-status { font-size: var(--fs-caption); color: var(--text-secondary); margin:0 0 var(--space-2); }
-    .load-status { font-size: 1rem; color: var(--text-secondary); margin:var(--space-6) 0; }
     .chart-box { position: relative; width: 100%; }
     .legend { display: flex; flex-wrap: wrap; gap:var(--space-1) var(--space-4); margin:var(--space-2) 0 0; padding:0; list-style: none; font-size: var(--fs-caption); color: var(--text-secondary); }
     .legend i { display: inline-block; width: 0.75rem; height: 0.75rem; margin-right:var(--space-1); border-radius: 2px; vertical-align: -1px; }
@@ -204,19 +207,16 @@
     .answer { font-size: 1.0625rem; font-weight: 600; margin:0 0 var(--space-4); min-height: 1.5em; }
     .answer .accent, .bar-row.is-top .bar-label { color: var(--accent); }
     .answer .key { color: var(--text); }
-    .empty-message {
-      border: 1px dashed var(--text-secondary); border-radius: 6px; padding:var(--space-4);
-      text-align: center; color: var(--text-secondary); margin:0 0 var(--space-4);
-    }
     .ix-chart .bar-row, .ix-chart .axis { grid-template-columns: minmax(5rem, 8rem) 1fr 6rem; }
     .ix-chart .bar-row.is-top .bar { background: var(--accent); }
     .ix-chart .bar-row.is-top .bar-value { color: var(--accent); font-weight: 600; }
     .ix-chart .bar-row.is-empty .bar-value, .ix-chart .bar-row.is-empty .bar-label { color: var(--text-secondary); }
 
-    .col-chart { display: grid; grid-template-columns: 2.25rem 1fr; column-gap:var(--space-1); margin:0 0 var(--space-2); }
-    .col-yaxis { position: relative; font-size: 0.75rem; color: var(--text-secondary); text-align: right; font-variant-numeric: tabular-nums; }
+    .col-chart { display: grid; grid-template-columns: 1.25rem 2.25rem minmax(0, 1fr); column-gap:var(--space-1); margin:0 0 var(--space-2); }
+    .col-ytitle { grid-column: 1; grid-row: 1; writing-mode: vertical-rl; transform: rotate(180deg); text-align: center; font-size: 0.75rem; font-weight: 500; line-height: 1.25rem; color: var(--text-secondary); white-space: nowrap; }
+    .col-yaxis { grid-column: 2; position: relative; font-size: 0.75rem; color: var(--text-secondary); text-align: right; font-variant-numeric: tabular-nums; }
     .col-yaxis span { position: absolute; right: 0; transform: translateY(50%); }
-    .col-plot { position: relative; height: 11rem; border-bottom: 1px solid var(--text-secondary); }
+    .col-plot { grid-column: 3; position: relative; height: 11rem; border-bottom: 1px solid var(--text-secondary); }
     .col-plot .gridlines i { left: 0; right: 0; top: auto; bottom: auto; width: auto; height: 1px; }
     .col-cols { position: absolute; inset: 0; display: flex; align-items: stretch; gap:3px; }
     .col-col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; cursor: default; }
@@ -224,14 +224,18 @@
     .col-col:hover .col-bar { filter: brightness(1.12); }
     .col-count { font-size: 0.75rem; font-variant-numeric: tabular-nums; margin-bottom:2px; }
     .col-col.is-top .col-count { font-weight: 700; }
-    .col-xaxis { grid-column: 2; position: relative; height: 1.25rem; font-size: 0.75rem; color: var(--text-secondary); margin-top:var(--space-1); }
+    .col-xaxis { grid-column: 3; position: relative; height: 1.25rem; font-size: 0.75rem; color: var(--text-secondary); margin-top:var(--space-1); }
     .col-xaxis span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
     .col-xaxis.is-months { display: flex; gap:3px; }
-    .col-xaxis.is-months span { position: static; transform: none; flex: 1 1 0; text-align: center; min-width: 0; overflow: hidden; }
+    .col-xaxis.is-months > span { position: static; transform: none; flex: 1 1 0; text-align: center; min-width: 0; }
+    .col-xaxis em { font-style: normal; }
+    .col-xaxis .m-short { display: none; }
     .median-line { position: absolute; top: 0; bottom: 0; width: 0; border-left: 2px dashed var(--text); pointer-events: none; }
     .median-line b { position: absolute; top: 0; left: 4px; font-size: 0.75rem; white-space: nowrap; color: var(--text); background: var(--bg); padding:0 2px; }
     .median-line.is-right b { left: auto; right: 4px; }
-    .axis-caption { text-align: center; font-size: 0.75rem; color: var(--text-secondary); margin:0 0 var(--space-2); }
+    .axis-caption { text-align: center; font-size: 0.75rem; font-weight: 500; line-height: 1.4; color: var(--text-secondary); margin:var(--space-2) 0 0; }
+    .axis-caption.is-y { text-align: left; margin:0 0 var(--space-2); }
+    .axis-caption.is-under-plot { margin-left: calc(1.25rem + 2.25rem + 2 * var(--space-1)); }
     /* Side-by-side comparison */
     .swatch { display: inline-block; width: 0.75rem; height: 0.75rem; border-radius: 2px; margin-right:var(--space-2); vertical-align: -0.05rem; }
     .swatch-a { background: var(--muted); }
@@ -411,6 +415,7 @@
       background-position: calc(100% - 1.125rem) 52%, calc(100% - 0.8125rem) 52%; background-size: 0.3125rem 0.3125rem; background-repeat: no-repeat; }
     select:hover { background-image: linear-gradient(45deg, transparent 50%, var(--text) 50%), linear-gradient(135deg, var(--text) 50%, transparent 50%); }
     select option { background: var(--bg); color: var(--text); }
+    select { text-overflow: ellipsis; }
     input[type="number"] { cursor: text; font-variant-numeric: tabular-nums; }
     input[type="number"]:hover { border-color: var(--text); }
     input[type="number"]::placeholder { color: var(--text-secondary); opacity: 0.8; }
@@ -448,6 +453,64 @@
     .ex-range input[type="range"]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 3px var(--text); border-color: var(--text); }
     .sort-btn { border-radius: 0; }
     .sort-btn:hover { background: var(--gridline); }
+
+    /* ===== Design round 3: chart finish and finishing touches ===== */
+    [hidden] { display: none !important; }
+
+    /* Every chart sits in one panel with a title; its axes are labeled inside the chart */
+    .chart-fig { margin: 0; }
+    .card .chart-fig { background: var(--bg); border-radius: var(--radius); padding: var(--space-3); }
+    .card .chart-fig .chart-box { background: none; padding: 0; border-radius: 0; }
+    .chart-heading { margin: 0 0 var(--space-3); font-family: var(--font-body); font-size: 0.9375rem; font-weight: 600; line-height: 1.4; color: var(--text); text-wrap: balance; }
+    .compare-chart .legend { margin: 0 0 var(--space-3); }
+
+    /* One tooltip for the HTML and SVG charts. The canvas charts use the same colors and font. */
+    .tip { position: fixed; z-index: 2000; left: 0; top: 0; max-width: min(20rem, calc(100vw - 1rem)); padding: var(--space-2) var(--space-3);
+      background: var(--bg); color: var(--text-secondary); border: 1px solid var(--border); border-radius: var(--radius);
+      font: 400 0.8125rem/1.45 var(--font-body); pointer-events: none; opacity: 0; visibility: hidden; transition: opacity 0.1s; }
+    .tip.is-on { opacity: 1; visibility: visible; }
+    .tip strong { display: block; margin-bottom: 2px; color: var(--text); font-size: 0.875rem; font-weight: 600; }
+    .tip span { display: block; }
+    #ex-map .leaflet-tooltip { border-radius: var(--radius); box-shadow: none; padding: var(--space-2) var(--space-3); line-height: 1.45; }
+
+    /* Loading and error messages */
+    .status-box { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: var(--space-3); margin: var(--space-5) 0; padding: var(--space-6) var(--space-4);
+      background: var(--surface); border: 1px solid var(--gridline); border-radius: calc(var(--radius) * 2); color: var(--text-secondary); font-size: 0.9375rem; text-align: center; }
+    .card .status-box { background: var(--bg); margin: var(--space-4) 0; }
+    .status-box .status-text { max-width: 34rem; }
+    .status-box.is-error { color: var(--text); border-color: var(--border); }
+    .status-box svg { flex: none; }
+    .spinner { flex: none; width: 1.25rem; height: 1.25rem; border: 3px solid color-mix(in srgb, var(--muted) 35%, transparent); border-top-color: var(--text-secondary); border-radius: 50%; animation: spin 0.8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 3s; } }
+    .answer.is-loading { color: var(--text-secondary); font-weight: 400; }
+    .answer.is-error { font-weight: 400; color: var(--text); }
+
+    /* "No sales match" message: one look for Explore, Q7 to Q10 and the sales table */
+    .empty-state { display: flex; flex-direction: column; align-items: center; gap: var(--space-1); margin: 0 0 var(--space-4); padding: var(--space-6) var(--space-4);
+      background: var(--bg); border: 1px solid var(--gridline); border-radius: var(--radius); text-align: center; color: var(--text-secondary); }
+    .card .chart-fig + .empty-state, .card .empty-state { margin-top: var(--space-4); }
+    .empty-state svg { flex: none; margin-bottom: var(--space-2); color: var(--text-secondary); }
+    .empty-state .empty-title { margin: 0; font-size: 1rem; font-weight: 600; color: var(--text); }
+    .empty-state .empty-hint { margin: 0; font-size: 0.875rem; max-width: 30rem; }
+
+    /* Narrow screens: Q7 and Q8 rows stack the name over the bar so the bars have room */
+    @media (max-width: 40rem) {
+      .ix-chart .bar-row { grid-template-columns: 1fr auto; grid-template-areas: "label value" "track track"; row-gap: var(--space-1); margin-bottom: var(--space-3); }
+      .ix-chart .bar-label { grid-area: label; text-align: left; }
+      .ix-chart .bar-label small { display: inline; margin-left: var(--space-1); }
+      .ix-chart .bar-track { grid-area: track; }
+      .ix-chart .bar-value { grid-area: value; }
+      .ix-chart .axis { grid-template-columns: 1fr; }
+      .ix-chart .axis > span { display: none; }
+    }
+    /* Q9 month names: three letters, or one letter where the columns are too narrow */
+    @media (max-width: 34rem) {
+      .col-xaxis .m-long { display: none; }
+      .col-xaxis .m-short { display: inline; }
+      .col-cols, .col-xaxis.is-months { gap: 2px; }
+      .col-count { font-size: 0.625rem; letter-spacing: -0.02em; }
+    }
   </style>
   <script>
     (function () {
@@ -481,7 +544,8 @@
       listings collected in March 2026. Every figure below is computed in your browser from the dataset.
     </p>
 
-    <p class="load-status" id="load-status" role="status">Loading home sales data…</p>
+    <div class="status-box" id="load-status" role="status"><span class="spinner" aria-hidden="true"></span><span class="status-text">Loading home sales data…</span></div>
+    <noscript><div class="status-box is-error"><span class="status-text">This page needs JavaScript to calculate and draw its charts. Please turn it on and reload.</span></div></noscript>
 
     <div id="content" hidden>
       <section aria-labelledby="summary-title" id="summary" class="card">
@@ -494,7 +558,10 @@
         <h2 class="chart-title" id="q1-title"><span class="q-tag">Q1</span>Which city has the highest median sale price?</h2>
         <p class="chart-note">Valid prices only: $10,000 to $5,000,000. Uses the full dataset.</p>
         <p class="answer" id="q1-answer"></p>
-        <div class="chart-box" id="q1-box"><canvas id="q1-chart" role="img" aria-label="Horizontal bar chart of the median valid sale price in each of 18 cities"></canvas></div>
+        <div class="chart-fig" role="group" aria-labelledby="q1-heading">
+          <h3 class="chart-heading" id="q1-heading">Median valid sale price in each city</h3>
+          <div class="chart-box" id="q1-box"><canvas id="q1-chart" role="img" aria-label="Horizontal bar chart of the median valid sale price in each of 18 cities"></canvas></div>
+        </div>
         <ul class="legend" id="q1-legend"></ul>
       </section>
 
@@ -502,14 +569,20 @@
         <h2 class="chart-title" id="q2-title"><span class="q-tag">Q2</span>How far apart are each city's mean and median sale price?</h2>
         <p class="chart-note">Every row is counted, including the impossible prices. Cities are sorted by the gap, mean minus median. Uses the full dataset.</p>
         <p class="answer" id="q2-answer"></p>
-        <div class="chart-box" id="q2-box"><canvas id="q2-chart" role="img" aria-label="Grouped bar chart of the mean and the median sale price in each of 18 cities, all rows"></canvas></div>
+        <div class="chart-fig" role="group" aria-labelledby="q2-heading">
+          <h3 class="chart-heading" id="q2-heading">Mean and median sale price in each city, all rows</h3>
+          <div class="chart-box" id="q2-box"><canvas id="q2-chart" role="img" aria-label="Grouped bar chart of the mean and the median sale price in each of 18 cities, all rows"></canvas></div>
+        </div>
       </section>
 
       <section aria-labelledby="q3-title" id="q3" class="card">
         <h2 class="chart-title" id="q3-title"><span class="q-tag">Q3</span>Do cities change rank once impossible prices are removed?</h2>
         <p class="chart-note">Cities are ranked by median sale price, with rank 1 (the highest median) at the top. Left: all rows. Right: valid prices only. Uses the full dataset.</p>
         <p class="answer" id="q3-answer"></p>
-        <div class="chart-box" id="q3-box"><canvas id="q3-chart" role="img" aria-label="Slope chart of each city's median-price rank using all rows and using valid prices only"></canvas></div>
+        <div class="chart-fig" role="group" aria-labelledby="q3-heading">
+          <h3 class="chart-heading" id="q3-heading">Rank of each city by median sale price, all rows and valid prices only</h3>
+          <div class="chart-box" id="q3-box"><canvas id="q3-chart" role="img" aria-label="Slope chart of each city's median-price rank using all rows and using valid prices only"></canvas></div>
+        </div>
         <ul class="legend" id="q3-legend"></ul>
       </section>
 
@@ -517,7 +590,10 @@
         <h2 class="chart-title" id="q4-title"><span class="q-tag">Q4</span>How did the median sale price change from 2024 to 2025 in each campus area?</h2>
         <p class="chart-note">Median valid sale price of homes that closed in 2024 compared with 2025, as a percent change. Uses the full dataset.</p>
         <p class="answer" id="q4-answer"></p>
-        <div class="chart-box" id="q4-box"><canvas id="q4-chart" role="img" aria-label="Diverging bar chart of the percent change in median sale price from 2024 to 2025 in each campus area"></canvas></div>
+        <div class="chart-fig" role="group" aria-labelledby="q4-heading">
+          <h3 class="chart-heading" id="q4-heading">Change in median valid sale price from 2024 to 2025, by campus area</h3>
+          <div class="chart-box" id="q4-box"><canvas id="q4-chart" role="img" aria-label="Diverging bar chart of the percent change in median sale price from 2024 to 2025 in each campus area"></canvas></div>
+        </div>
         <ul class="legend" id="q4-legend"></ul>
       </section>
 
@@ -525,7 +601,10 @@
         <h2 class="chart-title" id="q5-title"><span class="q-tag">Q5</span>Which campus area's homes take longest to go under contract?</h2>
         <p class="chart-note">Median days on market, from list date to contract date, on rows that have both dates. A blank date is never counted as zero. Uses the full dataset.</p>
         <p class="answer" id="q5-answer"></p>
-        <div class="chart-box" id="q5-box"><canvas id="q5-chart" role="img" aria-label="Bar chart of median days on market in each campus area"></canvas></div>
+        <div class="chart-fig" role="group" aria-labelledby="q5-heading">
+          <h3 class="chart-heading" id="q5-heading">Median days on market by campus area</h3>
+          <div class="chart-box" id="q5-box"><canvas id="q5-chart" role="img" aria-label="Bar chart of median days on market in each campus area"></canvas></div>
+        </div>
         <ul class="legend" id="q5-legend"></ul>
       </section>
 
@@ -533,7 +612,10 @@
         <h2 class="chart-title" id="q6-title"><span class="q-tag">Q6</span>How much property tax is that, as a share of the sale price, in each campus area?</h2>
         <p class="chart-note">Annual property tax divided by sale price, for each valid sale with a tax bill above $0; the bar is the median of those percentages. Uses the full dataset.</p>
         <p class="answer" id="q6-answer"></p>
-        <div class="chart-box" id="q6-box"><canvas id="q6-chart" role="img" aria-label="Bar chart of annual property tax as a percent of sale price in each campus area"></canvas></div>
+        <div class="chart-fig" role="group" aria-labelledby="q6-heading">
+          <h3 class="chart-heading" id="q6-heading">Median annual property tax as a percent of sale price, by campus area</h3>
+          <div class="chart-box" id="q6-box"><canvas id="q6-chart" role="img" aria-label="Bar chart of annual property tax as a percent of sale price in each campus area"></canvas></div>
+        </div>
         <ul class="legend" id="q6-legend"></ul>
       </section>
 
@@ -544,7 +626,10 @@
           Bars show the median sale price in each band, and the number of sales is under each band's name.
         </p>
         <p class="rule-note" id="distance-rule"></p>
-        <div class="chart-box" id="distance-box"><canvas id="distance-chart" role="img" aria-label="Bar chart of median sale price in five distance-to-campus bands"></canvas></div>
+        <div class="chart-fig" role="group" aria-labelledby="distance-heading">
+          <h3 class="chart-heading" id="distance-heading">Median sale price in each distance band</h3>
+          <div class="chart-box" id="distance-box"><canvas id="distance-chart" role="img" aria-label="Bar chart of median sale price in five distance-to-campus bands"></canvas></div>
+        </div>
         <p class="rule-note" id="distance-note"></p>
       </section>
 
@@ -600,7 +685,7 @@
         Q1 to Q6 above always use the full dataset. Only sales priced $10,000 to $5,000,000 are used here.
         Your choices are saved in the page address, so a copied link opens the same view.
       </p>
-      <p class="chart-status" id="ex-status" role="status">Loading the sales…</p>
+      <div class="status-box" id="ex-status" role="status"><span class="spinner" aria-hidden="true"></span><span class="status-text">Loading the sales…</span></div>
 
       <div id="ex-body" hidden>
         <div role="group" aria-labelledby="ex-filters-title">
@@ -612,9 +697,9 @@
               <select id="ex-year"></select></label>
             <label class="field">Bedrooms
               <select id="ex-beds"></select></label>
-            <label class="field">Lowest price ($)
+            <label class="field">Minimum price ($)
               <input type="number" id="ex-pmin" inputmode="decimal" min="0" step="any" placeholder="10,000"></label>
-            <label class="field">Highest price ($)
+            <label class="field">Maximum price ($)
               <input type="number" id="ex-pmax" inputmode="decimal" min="0" step="any" placeholder="5,000,000"></label>
           </div>
           <p class="rule-note" id="ex-price-note" hidden></p>
@@ -622,16 +707,16 @@
           <fieldset class="ex-block">
             <legend>Living area (sq ft)</legend>
             <div class="ex-area-row">
-              <label class="field">Smallest
+              <label class="field">Minimum
                 <input type="number" id="ex-amin" inputmode="decimal" min="0" step="any" placeholder="No minimum"></label>
               <div class="ex-range-cell">
                 <div class="ex-range" id="ex-range">
                   <div class="ex-track"></div><div class="ex-fill"></div>
-                  <input type="range" id="ex-rmin" min="0" step="50" aria-label="Smallest living area, square feet">
-                  <input type="range" id="ex-rmax" min="0" step="50" aria-label="Largest living area, square feet">
+                  <input type="range" id="ex-rmin" min="0" step="50" aria-label="Minimum living area, square feet">
+                  <input type="range" id="ex-rmax" min="0" step="50" aria-label="Maximum living area, square feet">
                 </div>
               </div>
-              <label class="field">Largest
+              <label class="field">Maximum
                 <input type="number" id="ex-amax" inputmode="decimal" min="0" step="any" placeholder="No maximum"></label>
             </div>
             <p class="ex-readout" id="ex-area-readout"></p>
@@ -655,7 +740,7 @@
 
         <div class="summary-cards" id="ex-cards" aria-live="polite"></div>
         <p class="rule-note" id="ex-cards-note"></p>
-        <div class="empty-state" id="ex-empty" hidden>No sales match these filters. Widen a filter, or clear the map selection.</div>
+        <div id="ex-empty" class="empty-state" hidden><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/><path d="M8.5 11h5"/></svg><p class="empty-title">No sales match these filters</p><p class="empty-hint">Widen a filter, or clear the map selection.</p></div>
 
         <h3 class="ex-sub" id="ex-map-title">Map of campus areas</h3>
         <p class="chart-note">
@@ -683,11 +768,14 @@
         <label for="q7-beds">Bedrooms (exactly)
           <select id="q7-beds"></select></label>
       </div>
-      <p class="answer" id="q7-answer" role="status" aria-live="polite">Loading…</p>
-      <div id="q7-empty" class="empty-message" hidden>No sales match these settings</div>
-      <div class="bar-chart ix-chart" id="q7-chart">
-        <ol id="q7-bars" aria-labelledby="q7-title"></ol>
+      <p class="answer is-loading" id="q7-answer" role="status" aria-live="polite">Loading the answer…</p>
+      <div id="q7-empty" class="empty-state" hidden><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/><path d="M8.5 11h5"/></svg><p class="empty-title">No sales match these settings</p><p class="empty-hint">Choose a different number of bedrooms.</p></div>
+      <div class="bar-chart ix-chart chart-fig" id="q7-chart" role="group" aria-labelledby="q7-heading">
+        <h3 class="chart-heading" id="q7-heading">Median sale price in each city</h3>
+        <div class="axis-caption is-y" aria-hidden="true">City, with its number of sales</div>
+        <ol id="q7-bars" aria-labelledby="q7-heading"></ol>
         <div class="axis" aria-hidden="true"><span></span><div class="axis-ticks" id="q7-axis"></div><span></span></div>
+        <div class="axis-caption" aria-hidden="true">Median sale price (USD)</div>
       </div>
       <p class="rule-note">Rule: only sales from $10,000 to $5,000,000 (both included) are counted. Sales outside that range are never used. Medians are in whole dollars, with .5 rounded up. If two cities show the same median, both are highlighted.</p>
     </section>
@@ -701,12 +789,15 @@
         <label for="q8-max">Maximum price ($)
           <input type="number" id="q8-max" inputmode="decimal" step="any" value="5000000"></label>
       </div>
-      <p class="answer" id="q8-answer" role="status" aria-live="polite">Loading…</p>
+      <p class="answer is-loading" id="q8-answer" role="status" aria-live="polite">Loading the answer…</p>
       <p class="rule-note" id="q8-clamp" hidden></p>
-      <div id="q8-empty" class="empty-message" hidden>No sales match these settings</div>
-      <div class="bar-chart ix-chart" id="q8-chart">
-        <ol id="q8-bars" aria-labelledby="q8-title"></ol>
+      <div id="q8-empty" class="empty-state" hidden><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/><path d="M8.5 11h5"/></svg><p class="empty-title">No sales match these settings</p><p class="empty-hint">Widen the price range.</p></div>
+      <div class="bar-chart ix-chart chart-fig" id="q8-chart" role="group" aria-labelledby="q8-heading">
+        <h3 class="chart-heading" id="q8-heading">Median days on market in each city</h3>
+        <div class="axis-caption is-y" aria-hidden="true">City, with its number of sales</div>
+        <ol id="q8-bars" aria-labelledby="q8-heading"></ol>
         <div class="axis" aria-hidden="true"><span></span><div class="axis-ticks" id="q8-axis"></div><span></span></div>
+        <div class="axis-caption" aria-hidden="true">Median days on market (contract date minus list date)</div>
       </div>
       <p class="rule-note">Rule: the range includes both end values, but sales under $10,000 or over $5,000,000 are never counted, even if you type a wider range. Only sales with both a list date and a contract date are used; a blank date is never counted as zero. The median is used, not the mean.</p>
     </section>
@@ -717,17 +808,20 @@
       <div class="controls">
         <label for="q9-city">City
           <select id="q9-city"></select></label>
-        <label for="q9-year">Year
+        <label for="q9-year">Year sold
           <select id="q9-year"></select></label>
       </div>
-      <p class="answer" id="q9-answer" role="status" aria-live="polite">Loading…</p>
-      <div id="q9-empty" class="empty-message" hidden>No sales match these settings</div>
-      <div id="q9-chart">
+      <p class="answer is-loading" id="q9-answer" role="status" aria-live="polite">Loading the answer…</p>
+      <div id="q9-empty" class="empty-state" hidden><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/><path d="M8.5 11h5"/></svg><p class="empty-title">No sales match these settings</p><p class="empty-hint">Choose a different city or year.</p></div>
+      <div id="q9-chart" class="chart-fig" role="group" aria-labelledby="q9-heading">
+        <h3 class="chart-heading" id="q9-heading">Sales in each month</h3>
         <div class="col-chart">
+          <div class="col-ytitle" aria-hidden="true">Number of sales</div>
           <div class="col-yaxis" id="q9-yaxis" aria-hidden="true"></div>
-          <div class="col-plot" id="q9-plot" role="img" aria-label="Sales in each month"></div>
+          <div class="col-plot" id="q9-plot" role="img" aria-label="Number of sales in each month"></div>
           <div class="col-xaxis is-months" id="q9-xaxis" aria-hidden="true"></div>
         </div>
+        <div class="axis-caption is-under-plot" aria-hidden="true">Month of sale</div>
       </div>
       <p class="rule-note">Rule: every sale with a sale date is counted, at any price. Sales are placed in the month of their sale date. If two or more months tie, all of them are named.</p>
     </section>
@@ -743,16 +837,18 @@
         <label for="q10-beds">Minimum bedrooms
           <input type="number" id="q10-beds" inputmode="decimal" step="any" value="3"></label>
       </div>
-      <p class="answer" id="q10-answer" role="status" aria-live="polite">Loading…</p>
+      <p class="answer is-loading" id="q10-answer" role="status" aria-live="polite">Loading the answer…</p>
       <p class="rule-note" id="q10-clamp" hidden></p>
-      <div id="q10-empty" class="empty-message" hidden>No sales match these settings</div>
-      <div id="q10-chart">
+      <div id="q10-empty" class="empty-state" hidden><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/><path d="M8.5 11h5"/></svg><p class="empty-title">No sales match these settings</p><p class="empty-hint">Raise the budget, lower the minimum bedrooms, or choose another campus area.</p></div>
+      <div id="q10-chart" class="chart-fig" role="group" aria-labelledby="q10-heading">
+        <h3 class="chart-heading" id="q10-heading">Distance to campus of the matching homes</h3>
         <div class="col-chart">
+          <div class="col-ytitle" aria-hidden="true">Number of sales</div>
           <div class="col-yaxis" id="q10-yaxis" aria-hidden="true"></div>
           <div class="col-plot" id="q10-plot" role="img" aria-label="Histogram of miles to campus"></div>
           <div class="col-xaxis" id="q10-xaxis" aria-hidden="true"></div>
         </div>
-        <p class="axis-caption">Miles to campus (straight line), in 1-mile bins</p>
+        <div class="axis-caption is-under-plot" aria-hidden="true">Miles to campus (1-mile bins)</div>
       </div>
       <p class="rule-note">Rule: a sale matches when its price is at most your budget (the budget is included), it has at least your minimum number of bedrooms (that number is included), and its price is from $10,000 to $5,000,000. Sales outside that price range are never used. A bin includes its lower edge, so a home exactly 3.0 miles away is in the 3 to 4 mile bin.</p>
     </section>
@@ -765,7 +861,7 @@
         <label class="field field-wide"><span><i class="swatch swatch-a"></i>First place</span><select id="cmp-a"></select></label>
         <label class="field field-wide"><span><i class="swatch swatch-b"></i>Second place</span><select id="cmp-b"></select></label>
       </div>
-      <p class="chart-status" id="cmp-status" role="status">Loading the comparison…</p>
+      <div class="status-box" id="cmp-status" role="status"><span class="spinner" aria-hidden="true"></span><span class="status-text">Loading the comparison…</span></div>
       <div id="cmp-body" hidden>
         <div class="table-wrap" tabindex="0" role="region" aria-label="Comparison table, scrolls sideways if needed">
           <table class="data-table compare-table">
@@ -781,6 +877,7 @@
         </div>
         <div class="compare-chart">
           <h3 class="cmp-title" id="cmp-chart-title">Both places, measure by measure</h3>
+          <ul class="legend" id="cmp-legend"></ul>
           <div id="cmp-chart"></div>
           <p class="rule-note">Each measure has its own scale, starting at zero. Bars are never compared across measures.</p>
         </div>
@@ -788,7 +885,7 @@
     </section>
 
     <section aria-labelledby="results-title" id="results" class="card">
-      <h2 class="chart-title" id="results-title">Sales, sortable</h2>
+      <h2 class="chart-title" id="results-title">Browse individual sales</h2>
       <p class="chart-note">
         Individual sales from $10,000 to $5,000,000. Narrow them with the filters, and click a column header to sort.
         Click it again to reverse the order. A dash means the value is blank in the data.
@@ -796,11 +893,11 @@
       <div class="controls">
         <label class="field field-wide"><span>Campus area</span><select id="f-area"></select></label>
         <label class="field"><span>Bedrooms</span><select id="f-beds"></select></label>
-        <label class="field field-narrow"><span>Lowest price ($)</span><input type="number" id="f-min" inputmode="numeric" min="10000" max="5000000" step="1000" placeholder="10,000"></label>
-        <label class="field field-narrow"><span>Highest price ($)</span><input type="number" id="f-max" inputmode="numeric" min="10000" max="5000000" step="1000" placeholder="5,000,000"></label>
+        <label class="field field-narrow"><span>Minimum price ($)</span><input type="number" id="f-min" inputmode="numeric" min="10000" max="5000000" step="1000" placeholder="10,000"></label>
+        <label class="field field-narrow"><span>Maximum price ($)</span><input type="number" id="f-max" inputmode="numeric" min="10000" max="5000000" step="1000" placeholder="5,000,000"></label>
         <button type="button" class="btn" id="f-reset">Reset filters</button>
       </div>
-      <p class="chart-status" id="sales-status" role="status">Loading the sales…</p>
+      <div class="status-box" id="sales-status" role="status"><span class="spinner" aria-hidden="true"></span><span class="status-text">Loading the sales…</span></div>
       <div id="sales-body" hidden>
         <div class="table-wrap" tabindex="0" role="region" aria-label="Sales table, scrolls sideways if needed">
           <table class="data-table sales-table" id="sales-table" aria-labelledby="results-title">
@@ -808,7 +905,7 @@
             <tbody id="sales-rows"></tbody>
           </table>
         </div>
-        <div class="empty-state" id="sales-empty" hidden>No sales match these filters. Try a wider price range, or choose Any for bedrooms or campus area.</div>
+        <div id="sales-empty" class="empty-state" hidden><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/><path d="M8.5 11h5"/></svg><p class="empty-title">No sales match these filters</p><p class="empty-hint">Try a wider price range, or choose Any for bedrooms or campus area.</p></div>
         <div class="table-foot">
           <span id="sales-count" role="status"></span>
           <div class="pager">
@@ -886,7 +983,7 @@
       <h3>Source</h3>
       <p class="citation">College-town home sales dataset, version 1.0 (2026). University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. Data collected March 2026.</p>
 
-      <p class="made-with">The charts on this page were made with Claude Code on December 8, 2026.</p>
+      <p class="made-with">This page was built with Claude Code. The charts use Chart.js and the map uses Leaflet.</p>
     </section>
   </main>
   <footer>
@@ -897,6 +994,108 @@
   <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
           integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script>
+    // Shared by every section: short campus-area names, the look of the charts, one tooltip for the
+    // HTML and SVG charts, and the message shown when something cannot be loaded.
+    window.siteUI = (function () {
+      var FONT = '"Inter", system-ui, sans-serif';
+      // Short names for chart axes and table headings. The full name stays in tooltips and menus.
+      var SHORT = {
+        "Purdue University": "Purdue",
+        "The Pennsylvania State University": "Penn State",
+        "The University of Iowa": "Iowa",
+        "The University of North Carolina at Chapel Hill": "UNC Chapel Hill",
+        "University of California, Davis": "UC Davis",
+        "University of Florida": "Florida",
+        "University of Georgia": "Georgia",
+        "University of Illinois Urbana-Champaign": "Illinois",
+        "University of Michigan": "Michigan",
+        "University of Virginia": "Virginia",
+        "University of Wisconsin-Madison": "UW-Madison"
+      };
+      function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+      function shortArea(name) { return SHORT[name] || name; }
+
+      // The palette, read from the CSS variables so charts follow the light and dark themes.
+      function themeColors() {
+        var cs = getComputedStyle(document.documentElement);
+        function v(n) { return cs.getPropertyValue(n).trim(); }
+        return { text: v("--text"), sub: v("--text-secondary"), grid: v("--gridline"), accent: v("--accent"), muted: v("--muted"),
+                 bg: v("--bg"), border: v("--border"), surface: v("--surface") };
+      }
+      // Chart.js tooltips in the site's font and colors (the HTML tooltip below uses the same CSS variables).
+      function tooltipStyle(t) {
+        return {
+          backgroundColor: t.bg, titleColor: t.text, bodyColor: t.sub, footerColor: t.sub, borderColor: t.border, borderWidth: 1,
+          cornerRadius: 8, padding: 10, displayColors: false, caretSize: 6, titleMarginBottom: 4, bodySpacing: 3,
+          titleFont: { family: FONT, size: 13, weight: 600 }, bodyFont: { family: FONT, size: 12, weight: 400 }, footerFont: { family: FONT, size: 12, weight: 400 }
+        };
+      }
+      function axisTitle(text, t) {
+        return { display: true, text: text, color: t.sub, font: { family: FONT, size: 12, weight: 500 }, padding: { top: 6, bottom: 4 } };
+      }
+      // Width for a vertical axis: its widest label, a gap, and the rotated axis title. Chart.js caps the axis width on
+      // narrow screens, which let long labels run under the title, so the charts set the width themselves.
+      function axisRoom(labels, size) {
+        var lines = [];
+        labels.forEach(function (l) { [].concat(l).forEach(function (x) { lines.push(x); }); });
+        return textWidth(lines, "400 " + size + "px " + FONT) + 6 + 26;
+      }
+      var mctx = null;
+      // The widest of some strings in a canvas font, so a chart can leave room for its own labels.
+      function textWidth(strings, font) {
+        if (!mctx) mctx = document.createElement("canvas").getContext("2d");
+        mctx.font = font;
+        var w = 0;
+        strings.forEach(function (x) { w = Math.max(w, mctx.measureText(x).width); });
+        return Math.ceil(w);
+      }
+
+      // A finished-looking error in place of a loading box.
+      var WARN = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>';
+      function error(el, message) {
+        el.hidden = false;
+        el.className = "status-box is-error";
+        el.setAttribute("role", "alert");
+        el.innerHTML = WARN + '<span class="status-text">' + esc(message) + '</span><button type="button" class="btn">Reload page</button>';
+        el.querySelector("button").addEventListener("click", function () { window.location.reload(); });
+      }
+
+      // One tooltip for elements with a data-tip attribute. The first line is the title; later lines are the body.
+      var tip = document.createElement("div");
+      tip.className = "tip";
+      tip.setAttribute("role", "tooltip");
+      document.addEventListener("DOMContentLoaded", function () { document.body.appendChild(tip); });
+      var on = null, timer = null;
+      function targetOf(e) { return e.target && e.target.closest ? e.target.closest("[data-tip]") : null; }
+      function fill(text) {
+        var lines = text.split("\n");
+        tip.innerHTML = "<strong>" + esc(lines[0]) + "</strong>" + lines.slice(1).map(function (l) { return "<span>" + esc(l) + "</span>"; }).join("");
+      }
+      function place(x, y) {
+        var w = tip.offsetWidth, h = tip.offsetHeight, left = x + 14, top = y + 16;
+        if (left + w > window.innerWidth - 8) left = Math.max(8, x - w - 14);
+        if (top + h > window.innerHeight - 8) top = Math.max(8, y - h - 12);
+        tip.style.left = left + "px";
+        tip.style.top = top + "px";
+      }
+      function hide() { on = null; clearTimeout(timer); tip.classList.remove("is-on"); }
+      document.addEventListener("pointerover", function (e) {
+        var el = targetOf(e);
+        if (!el) return;
+        on = el; fill(el.getAttribute("data-tip")); tip.classList.add("is-on"); place(e.clientX, e.clientY);
+        clearTimeout(timer);
+        if (e.pointerType !== "mouse") timer = setTimeout(hide, 3000);   // a tap has no "leave", so it fades on its own
+      });
+      document.addEventListener("pointermove", function (e) { if (on && e.pointerType === "mouse") place(e.clientX, e.clientY); });
+      document.addEventListener("pointerout", function (e) { if (on && !(e.relatedTarget && on.contains(e.relatedTarget))) hide(); });
+      document.addEventListener("pointerdown", function (e) { if (on && targetOf(e) !== on) hide(); });
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape") hide(); });
+      window.addEventListener("scroll", hide, { passive: true });
+
+      return { FONT: FONT, esc: esc, shortArea: shortArea, themeColors: themeColors, tooltipStyle: tooltipStyle, axisTitle: axisTitle, textWidth: textWidth, axisRoom: axisRoom, error: error };
+    })();
+  </script>
   <script>
     (function () {
       "use strict";
@@ -974,21 +1173,8 @@
         return parts.slice(0, -1).join(", ") + ", and " + parts[parts.length - 1];
       }
 
-      // Short names for the chart axes. The full name stays in the tooltips.
-      var SHORT_AREA = {
-        "Purdue University": "Purdue",
-        "The Pennsylvania State University": "Penn State",
-        "The University of Iowa": "Iowa",
-        "The University of North Carolina at Chapel Hill": "UNC Chapel Hill",
-        "University of California, Davis": "UC Davis",
-        "University of Florida": "Florida",
-        "University of Georgia": "Georgia",
-        "University of Illinois Urbana-Champaign": "Illinois",
-        "University of Michigan": "Michigan",
-        "University of Virginia": "Virginia",
-        "University of Wisconsin-Madison": "Wisconsin-Madison"
-      };
-      function shortArea(name) { return SHORT_AREA[name] || name; }
+      // Short campus-area names for the chart axes come from the shared siteUI helper; the full name stays in the tooltips.
+      function shortArea(name) { return siteUI.shortArea(name); }
 
       // ---- Load --------------------------------------------------------------------------
       var loadStatus = document.getElementById("load-status");
@@ -996,10 +1182,7 @@
       var ALL = [];      // every row, never filtered: Q1 to Q6 are computed from this only
       var answers = null;
 
-      function fail(message) {
-        loadStatus.textContent = message;
-        loadStatus.hidden = false;
-      }
+      function fail(message) { siteUI.error(loadStatus, message); }
 
       function buildRows(d) {
         var rows = new Array(d.rows);
@@ -1035,6 +1218,8 @@
         a.overMax = rows.filter(function (r) { return r.price > MAX_PRICE; }).length;
 
         var cityNames = Array.from(new Set(rows.map(function (r) { return r.city; }))).sort();
+        a.stateOf = {};
+        rows.forEach(function (r) { a.stateOf[r.city] = r.state; });
         var byCityAll = groupBy(rows, function (r) { return r.city; });
         var byCityValid = groupBy(valid, function (r) { return r.city; });
 
@@ -1268,11 +1453,10 @@
       function setHtml(id, html) { document.getElementById(id).innerHTML = html; }
 
       // ---- Charts ------------------------------------------------------------------------
-      function theme() {
-        var s = getComputedStyle(document.documentElement);
-        function v(name) { return s.getPropertyValue(name).trim(); }
-        return { text: v("--text"), sub: v("--text-secondary"), grid: v("--gridline"), accent: v("--accent"), muted: v("--muted") };
-      }
+      // Every chart has a title (the heading above it) and a title on each axis. Value labels get their own
+      // room at the end of the bars, so none is cut off at any width.
+      var FONT = siteUI.FONT;
+      function theme() { return siteUI.themeColors(); }
       // The muted color at a given opacity, for the second series in Q2 (reads the #rrggbb value of the palette variable)
       function tint(hex, a) {
         var n = parseInt(hex.slice(1), 16);
@@ -1291,23 +1475,35 @@
         canvas.parentNode.style.height = height + "px";
         return new Chart(canvas, config);
       }
+      function tooltip(t, callbacks) {
+        var o = siteUI.tooltipStyle(t);
+        o.callbacks = callbacks;
+        return o;
+      }
+      // Room to the right of the plot for the longest value label, at the label's own font size.
+      function labelRoom(texts, size) { return siteUI.textWidth(texts, "600 " + size + "px " + FONT) + 12; }
+      function cityTitle(a, city) { return city + ", " + a.stateOf[city]; }
 
       // A horizontal bar chart: one bar per label, a value label at the end of each bar.
       function hbar(canvasId, o) {
         var t = theme();
-        return makeChart(canvasId, o.labels.length * (o.rowPx || 30) + 56, {
+        var yFont = document.getElementById(canvasId).parentNode.clientWidth < 400 ? 11 : 12;
+        var yRoom = siteUI.axisRoom(o.labels, yFont);
+        return makeChart(canvasId, o.labels.length * (o.rowPx || 30) + 80, {
           type: "bar",
           data: { labels: o.labels, datasets: [{ data: o.values, backgroundColor: o.colors, borderRadius: 3, maxBarThickness: 22 }] },
           options: {
             indexAxis: "y", responsive: true, maintainAspectRatio: false, animation: false,
+            layout: { padding: { right: labelRoom(o.values.map(o.fmt), 11) } },
             scales: {
-              x: { grace: o.grace || "16%", grid: { color: t.grid }, ticks: { color: t.sub, maxTicksLimit: 5, callback: o.axis } },
-              y: { grid: { display: false }, ticks: { color: t.text, autoSkip: false, font: { size: 12 } } }
+              x: { grid: { color: t.grid }, ticks: { color: t.sub, maxTicksLimit: 5, callback: o.axis, font: { family: FONT, size: 11 } }, title: siteUI.axisTitle(o.xTitle, t) },
+              y: { grid: { display: false }, ticks: { color: t.text, autoSkip: false, padding: 6, font: { family: FONT, size: yFont } }, title: siteUI.axisTitle(o.yTitle, t),
+                   afterFit: function (scale) { scale.width = yRoom; } }
             },
             plugins: {
               legend: { display: false },
-              tooltip: { callbacks: { title: function (items) { return o.titles[items[0].dataIndex]; }, label: function (item) { return o.tips[item.dataIndex]; } } },
-              datalabels: { display: true, anchor: "end", align: "end", clip: false, color: t.text, font: { size: 11, weight: 600 }, formatter: function (v) { return o.fmt(v); } }
+              tooltip: tooltip(t, { title: function (items) { return o.titles[items[0].dataIndex]; }, label: function (item) { return o.tips[item.dataIndex]; } }),
+              datalabels: { display: true, anchor: "end", align: "end", clip: false, color: t.text, font: { family: FONT, size: 11, weight: 600 }, formatter: function (v) { return o.fmt(v); } }
             }
           }
         });
@@ -1316,22 +1512,23 @@
       function drawCharts(a) {
         var t = theme();
         Chart.register(ChartDataLabels);
-        Chart.defaults.font.family = '"Inter", system-ui, sans-serif';
+        Chart.defaults.font.family = FONT;
         Chart.defaults.set("plugins.datalabels", { display: false });
 
         // Q1
         hbar("q1-chart", {
           labels: a.q1.map(function (r) { return r.city; }),
-          titles: a.q1.map(function (r) { return r.city; }),
+          titles: a.q1.map(function (r) { return cityTitle(a, r.city); }),
           values: a.q1.map(function (r) { return r.median; }),
           colors: a.q1.map(function (r, i) { return i === 0 ? t.accent : t.muted; }),
           tips: a.q1.map(function (r) { return "Median " + money(r.median) + " from " + count(r.sales) + " valid sales"; }),
-          fmt: money, axis: axisMoney
+          fmt: money, axis: axisMoney, xTitle: "Median sale price (USD)", yTitle: "City"
         });
         setLegend("q1-legend", [[t.accent, "Highest median"], [t.muted, "Other cities"]]);
 
         // Q2: grouped bars, mean and median of every row
-        makeChart("q2-chart", a.q2.length * 46 + 80, {
+        var q2Room = siteUI.axisRoom(a.q2.map(function (r) { return r.city; }), 12);
+        makeChart("q2-chart", a.q2.length * 46 + 110, {
           type: "bar",
           data: {
             labels: a.q2.map(function (r) { return r.city; }),
@@ -1342,65 +1539,84 @@
           },
           options: {
             indexAxis: "y", responsive: true, maintainAspectRatio: false, animation: false,
+            layout: { padding: { right: labelRoom(a.q2.map(function (r) { return money(Math.max(r.mean, r.median)); }), 10) } },
             scales: {
-              x: { grace: "16%", grid: { color: t.grid }, ticks: { color: t.sub, maxTicksLimit: 5, callback: axisMoney } },
-              y: { grid: { display: false }, ticks: { color: t.text, autoSkip: false, font: { size: 12 } } }
+              x: { grid: { color: t.grid }, ticks: { color: t.sub, maxTicksLimit: 5, callback: axisMoney, font: { family: FONT, size: 11 } }, title: siteUI.axisTitle("Sale price, all rows (USD)", t) },
+              y: { grid: { display: false }, ticks: { color: t.text, autoSkip: false, padding: 6, font: { family: FONT, size: 12 } }, title: siteUI.axisTitle("City", t),
+                   afterFit: function (scale) { scale.width = q2Room; } }
             },
             plugins: {
-              legend: { display: true, position: "top", labels: { color: t.text, boxWidth: 12 } },
-              tooltip: {
-                callbacks: {
-                  title: function (items) { return items[0].label; },
-                  label: function (item) { return item.dataset.label + ": " + money(item.parsed.x); },
-                  afterBody: function (items) { var r = a.q2[items[0].dataIndex]; return "Gap " + money(r.gap) + " across " + count(r.sales) + " rows"; }
-                }
-              },
-              datalabels: { display: true, anchor: "end", align: "end", clip: false, color: t.text, font: { size: 10, weight: 600 }, formatter: function (v) { return money(v); } }
+              legend: { display: true, position: "top", labels: { color: t.text, boxWidth: 12, font: { family: FONT, size: 12 } } },
+              tooltip: tooltip(t, {
+                title: function (items) { return cityTitle(a, items[0].label); },
+                label: function (item) { return item.dataset.label + ": " + money(item.parsed.x); },
+                afterBody: function (items) { var r = a.q2[items[0].dataIndex]; return "Gap " + money(r.gap) + " across " + count(r.sales) + " rows"; }
+              }),
+              datalabels: { display: true, anchor: "end", align: "end", clip: false, color: t.text, font: { family: FONT, size: 10, weight: 600 }, formatter: function (v) { return money(v); } }
             }
           }
         });
 
-        // Q3: slope chart, rank 1 at the top
-        function lineColor() { return t.muted; }   // Q3 is not an answer city: every line is muted, and a thicker line marks a city that changed rank
+        // Q3: slope chart, rank 1 at the top. On a narrow screen the right-hand column shows only the rank,
+        // unless the city moved, so the two column headings never touch.
         var maxRank = Math.max.apply(null, a.q3.map(function (r) { return Math.max(r.rankAll, r.rankValid); }));
-        makeChart("q3-chart", Math.max(520, maxRank * 34 + 70), {
+        var narrow = document.getElementById("q3-box").clientWidth < 520;
+        function leftText(r) { return r.rankAll + "  " + r.city; }
+        function rightText(r) { return narrow && r.rankAll === r.rankValid ? String(r.rankValid) : r.city + "  " + r.rankValid; }
+        var leftRoom = siteUI.textWidth(a.q3.map(leftText), "700 11px " + FONT) + 14;
+        var rightRoom = siteUI.textWidth(a.q3.map(rightText), "700 11px " + FONT) + 14;
+        var slopeTitle = {
+          id: "slopeYTitle",
+          afterDatasetsDraw: function (chart, args, opt) {
+            var c = chart.ctx, area = chart.chartArea;
+            c.save();
+            c.fillStyle = opt.color; c.font = "500 12px " + FONT; c.textAlign = "center"; c.textBaseline = "middle";
+            c.translate(8, (area.top + area.bottom) / 2); c.rotate(-Math.PI / 2);
+            c.fillText(opt.text, 0, 0);
+            c.restore();
+          }
+        };
+        makeChart("q3-chart", Math.max(520, maxRank * 34 + 70) + 40, {
           type: "line",
+          plugins: [slopeTitle],
           data: {
             labels: ["All rows", "Valid prices"],
             datasets: a.q3.map(function (r) {
-              var moved = r.rankAll !== r.rankValid, color = lineColor(r);
+              // Q3 is not an answer city: every line is muted, and a thicker line marks a city that changed rank
+              var moved = r.rankAll !== r.rankValid, color = t.muted;
               return {
                 label: r.city, data: [r.rankAll, r.rankValid], borderColor: color, backgroundColor: color,
                 borderWidth: moved ? 3 : 1.5, pointRadius: moved ? 5 : 3, order: moved ? 0 : 1,
                 datalabels: {
                   display: true, clip: false, offset: 8, color: moved ? t.text : t.sub,
-                  font: { size: 11, weight: moved ? 700 : 400 },
+                  font: { family: FONT, size: 11, weight: moved ? 700 : 400 },
                   align: function (ctx) { return ctx.dataIndex === 0 ? "left" : "right"; },
-                  formatter: function (v, ctx) { return ctx.dataIndex === 0 ? v + "  " + r.city : r.city + "  " + v; }
+                  formatter: function (v, ctx) { return ctx.dataIndex === 0 ? leftText(r) : rightText(r); }
                 }
               };
             })
           },
           options: {
             responsive: true, maintainAspectRatio: false, animation: false,
-            layout: { padding: { left: 120, right: 120, top: 8, bottom: 4 } },
+            layout: { padding: { left: leftRoom + 22, right: rightRoom, top: 8, bottom: 4 } },
             scales: {
-              x: { position: "top", grid: { display: false }, ticks: { color: t.text, font: { size: 12, weight: 600 } }, border: { display: false } },
+              x: { position: "top", grid: { display: false }, border: { display: false },
+                   ticks: { color: t.text, maxRotation: 0, minRotation: 0, padding: 4, font: { family: FONT, size: 12, weight: 600 } },
+                   title: siteUI.axisTitle("Rows used to rank the cities", t) },
               y: { reverse: true, min: 0.5, max: maxRank + 0.5, display: false }
             },
             plugins: {
               legend: { display: false },
-              tooltip: {
-                callbacks: {
-                  title: function (items) { return items[0].dataset.label; },
-                  label: function (item) {
-                    var r = a.q3[item.datasetIndex];
-                    return item.dataIndex === 0
-                      ? "All rows: rank " + r.rankAll + ", median " + money(r.medianAll)
-                      : "Valid prices: rank " + r.rankValid + ", median " + money(r.medianValid);
-                  }
+              slopeYTitle: { text: "Rank (1 = highest median price)", color: t.sub },
+              tooltip: tooltip(t, {
+                title: function (items) { return cityTitle(a, items[0].dataset.label); },
+                label: function (item) {
+                  var r = a.q3[item.datasetIndex];
+                  return item.dataIndex === 0
+                    ? "All rows: rank " + r.rankAll + ", median " + money(r.medianAll)
+                    : "Valid prices: rank " + r.rankValid + ", median " + money(r.medianValid);
                 }
-              }
+              })
             }
           }
         });
@@ -1418,7 +1634,7 @@
             return pct(r.change) + ": median " + money(r.median2024) + " in 2024 (" + count(r.sales2024) + " sales) to " +
               money(r.median2025) + " in 2025 (" + count(r.sales2025) + " sales)";
           }),
-          fmt: pct, axis: function (v) { return v + "%"; }, grace: "22%"
+          fmt: pct, axis: function (v) { return v + "%"; }, xTitle: "Change, 2024 to 2025 (%)", yTitle: "Campus area"
         });
         setLegend("q4-legend", [[t.muted, "Campus areas (bars to the right rose, bars to the left fell)"]]);
 
@@ -1430,7 +1646,7 @@
           values: a.q5.map(function (r) { return r.median; }),
           colors: a.q5.map(function (r) { return r.median === slowVal || r.median === fastVal ? t.accent : t.muted; }),
           tips: a.q5.map(function (r) { return "Median " + days(r.median) + " days, from " + count(r.rows) + " sales with both dates"; }),
-          fmt: function (v) { return days(v) + " days"; }, axis: function (v) { return v; }, grace: "22%"
+          fmt: function (v) { return days(v) + " days"; }, axis: function (v) { return v; }, xTitle: "Median days on market", yTitle: "Campus area"
         });
         setLegend("q5-legend", [[t.accent, "Slowest and fastest (all ties)"], [t.muted, "Other areas"]]);
 
@@ -1442,13 +1658,14 @@
           values: a.q6.map(function (r) { return r.median; }),
           colors: a.q6.map(function (r) { return r.median === hiVal || r.median === loVal ? t.accent : t.muted; }),
           tips: a.q6.map(function (r) { return "Median " + pct(r.median) + " of sale price, from " + count(r.rows) + " sales"; }),
-          fmt: pct, axis: function (v) { return v + "%"; }, grace: "16%"
+          fmt: pct, axis: function (v) { return v + "%"; }, xTitle: "Median tax, % of sale price", yTitle: "Campus area"
         });
         setLegend("q6-legend", [[t.accent, "Highest and lowest (all ties)"], [t.muted, "Other areas"]]);
 
         // Distance to campus
         var db = a.distance;
-        makeChart("distance-chart", db.length * 48 + 56, {
+        var distRoom = siteUI.axisRoom(db.map(function (b) { return [b.label, count(b.sales) + " sales"]; }), 12);
+        makeChart("distance-chart", db.length * 48 + 80, {
           type: "bar",
           data: {
             labels: db.map(function (b) { return [b.label, count(b.sales) + " sales"]; }),
@@ -1456,14 +1673,16 @@
           },
           options: {
             indexAxis: "y", responsive: true, maintainAspectRatio: false, animation: false,
+            layout: { padding: { right: labelRoom(db.map(function (b) { return money(b.median); }), 11) } },
             scales: {
-              x: { grace: "16%", grid: { color: t.grid }, ticks: { color: t.sub, maxTicksLimit: 4, callback: axisMoney } },
-              y: { grid: { display: false }, ticks: { color: t.text, autoSkip: false, font: { size: 12 } } }
+              x: { grid: { color: t.grid }, ticks: { color: t.sub, maxTicksLimit: 4, callback: axisMoney, font: { family: FONT, size: 11 } }, title: siteUI.axisTitle("Median sale price (USD)", t) },
+              y: { grid: { display: false }, ticks: { color: t.text, autoSkip: false, padding: 6, font: { family: FONT, size: 12 } }, title: siteUI.axisTitle("Distance to campus", t),
+                   afterFit: function (scale) { scale.width = distRoom; } }
             },
             plugins: {
               legend: { display: false },
-              tooltip: { callbacks: { title: function (items) { return db[items[0].dataIndex].label; }, label: function (item) { var b = db[item.dataIndex]; return "Median " + money(b.median) + " from " + count(b.sales) + " sales"; } } },
-              datalabels: { display: true, anchor: "end", align: "end", clip: false, color: t.text, font: { size: 11, weight: 600 }, formatter: function (v) { return money(v); } }
+              tooltip: tooltip(t, { title: function (items) { return db[items[0].dataIndex].label; }, label: function (item) { var b = db[item.dataIndex]; return "Median " + money(b.median) + " from " + count(b.sales) + " sales"; } }),
+              datalabels: { display: true, anchor: "end", align: "end", clip: false, color: t.text, font: { family: FONT, size: 11, weight: 600 }, formatter: function (v) { return money(v); } }
             }
           }
         });
@@ -1471,7 +1690,7 @@
 
       // ---- Start -------------------------------------------------------------------------
       if (typeof Chart === "undefined" || typeof ChartDataLabels === "undefined") {
-        fail("The chart library could not be loaded. Check your internet connection and reload the page.");
+        fail("The chart library could not be loaded. Check your internet connection, then reload the page.");
         return;
       }
       fetch(DATA_URL)
@@ -1491,7 +1710,7 @@
           document.addEventListener("themechange", function () { drawCharts(answers); });
         })
         .catch(function (err) {
-          fail("The home sales data could not be loaded (" + err.message + "). Open data/sales_compact.json to check that it exists.");
+          fail("The home sales data could not be loaded (" + err.message + "). Check your internet connection, then reload the page.");
         });
     })();
 
@@ -1622,8 +1841,10 @@
         var a = selA.value, b = selB.value;
         var na = scopeName(a), nb = scopeName(b), sa = stats(a), sb = stats(b);
         lastCmp = [a, b];
-        el("cmp-head-a").innerHTML = '<i class="swatch swatch-a"></i>' + esc(na);
-        el("cmp-head-b").innerHTML = '<i class="swatch swatch-b"></i>' + esc(nb);
+        var sna = siteUI.shortArea(na), snb = siteUI.shortArea(nb);
+        el("cmp-head-a").innerHTML = '<i class="swatch swatch-a"></i>' + esc(sna);
+        el("cmp-head-b").innerHTML = '<i class="swatch swatch-b"></i>' + esc(snb);
+        el("cmp-legend").innerHTML = '<li><i class="swatch swatch-a"></i>' + esc(sna) + '</li><li><i class="swatch swatch-b"></i>' + esc(snb) + "</li>";
         el("cmp-rows").innerHTML = MEASURES.map(function (m) {
           function cell(s) { return "<td>" + (s[m.key] === null ? "—" : m.fmt(s[m.key])) + "</td>"; }
           return "<tr><td>" + m.label + "</td>" + cell(sa) + cell(sb) + "</tr>";
@@ -1657,7 +1878,7 @@
             }
             var h = Math.max(v > 0 ? 2 : 0, (v / max) * (base - top));
             svg += '<rect class="cmp-bar-' + (j ? "b" : "a") + '" x="' + bx + '" y="' + (base - h) + '" width="' + barW + '" height="' + h +
-              '" rx="3"><title>' + esc(names[j] + ": " + m.label.toLowerCase() + " " + m.fmt(v)) + "</title></rect>" +
+              '" rx="3" data-tip="' + esc(names[j] + "\n" + m.label + ": " + m.fmt(v)) + '"></rect>' +
               '<text class="cmp-text" x="' + (bx + barW / 2) + '" y="' + (base - h - 6) + '" text-anchor="middle">' + m.fmt(v) + "</text>";
           });
           svg += '<line class="cmp-base" x1="' + (x0 + 4) + '" x2="' + (x0 + pw - 4) + '" y1="' + base + '" y2="' + base + '"/>';
@@ -1802,8 +2023,8 @@
           window.addEventListener("resize", function () { clearTimeout(wait); wait = setTimeout(drawCompare, 120); });
         })
         .catch(function () {
-          el("cmp-status").textContent = "The comparison could not be loaded. Open data/sales_table.json to see the figures.";
-          el("sales-status").textContent = "The sales could not be loaded. Open data/sales_table.json to see the figures.";
+          siteUI.error(el("cmp-status"), "The comparison could not be loaded. Check your internet connection, then reload the page.");
+          siteUI.error(el("sales-status"), "The sales could not be loaded. Check your internet connection, then reload the page.");
         });
     })();
 
@@ -1840,6 +2061,11 @@
         return isFinite(v) ? v : null;
       }
       function show(el, visible) { el.hidden = !visible; }
+      // The "No sales match" box replaces the chart. The answer line keeps the same words, but only a screen reader hears it.
+      function setEmpty(q, empty) {
+        show($(q + "-empty"), empty); show($(q + "-chart"), !empty);
+        $(q + "-answer").classList.toggle("sr-only", empty);
+      }
       function fillSelect(sel, items, selected) {
         sel.innerHTML = items.map(function (it) {
           return '<option value="' + esc(it.value) + '"' + (String(it.value) === String(selected) ? " selected" : "") + ">" + esc(it.text) + "</option>";
@@ -1874,7 +2100,7 @@
         }).join("") + "</div>";
         listEl.innerHTML = items.map(function (it) {
           var empty = it.value === null;
-          return '<li class="bar-row' + (it.top ? " is-top" : "") + (empty ? " is-empty" : "") + '" title="' + esc(it.tip) +
+          return '<li class="bar-row' + (it.top ? " is-top" : "") + (empty ? " is-empty" : "") + '" data-tip="' + esc(it.tip) +
             '" data-label="' + esc(it.label) + '" data-sales="' + it.sales + '" data-value="' + (empty ? "" : it.value) + '"' +
             (it.top ? ' data-top="true"' : "") + ">" +
             '<span class="bar-label">' + esc(it.label) + "<small>" + plural(it.sales, "sale", "sales") + "</small></span>" +
@@ -1916,16 +2142,17 @@
           return {
             label: D.cities[c], sales: g.length, value: v, top: false,
             text: has ? money.format(v) : "No sales",
-            tip: has ? D.cities[c] + ": median " + money.format(v) + " from " + plural(g.length, "sale", "sales") : D.cities[c] + ": no sales with this many bedrooms"
+            tip: has ? D.cities[c] + "\nMedian " + money.format(v) + " from " + plural(g.length, "sale", "sales") : D.cities[c] + "\nNo sales with this many bedrooms"
           };
         });
         var empty = total === 0;
-        show($("q7-empty"), empty); show($("q7-chart"), !empty);
+        setEmpty("q7", empty);
         if (empty) { $("q7-answer").textContent = "No sales match these settings"; return; }
         sortItems(items);
         var tops = markLowest(items, function (it) { return it.value; });
         drawBars($("q7-bars"), $("q7-axis"), items, compactMoney);
         var what = "homes with exactly " + plural(beds, "bedroom", "bedrooms");
+        $("q7-heading").textContent = "Median sale price in each city, " + what;
         $("q7-answer").innerHTML = tops.length === 1
           ? "For " + what + ", the lowest median price is in <span class=\"accent\">" + esc(tops[0].label) + "</span>: " + money.format(tops[0].value) +
             " (" + plural(tops[0].sales, "sale", "sales") + ")."
@@ -1954,16 +2181,17 @@
           return {
             label: D.cities[c], sales: g.length, value: v, top: false,
             text: has ? oneDecimal.format(v) + " days" : "No sales",
-            tip: has ? D.cities[c] + ": median " + oneDecimal.format(v) + " days on market from " + plural(g.length, "sale", "sales") : D.cities[c] + ": no sales in this price range"
+            tip: has ? D.cities[c] + "\nMedian " + oneDecimal.format(v) + " days on market from " + plural(g.length, "sale", "sales") : D.cities[c] + "\nNo sales in this price range"
           };
         });
         var empty = total === 0;
-        show($("q8-empty"), empty); show($("q8-chart"), !empty);
+        setEmpty("q8", empty);
         if (empty) { $("q8-answer").textContent = "No sales match these settings"; return; }
         sortItems(items);
         var tops = markLowest(items, function (it) { return it.value; });
-        drawBars($("q8-bars"), $("q8-axis"), items, function (t) { return oneDecimal.format(t) + (t === 0 ? "" : " d"); });
+        drawBars($("q8-bars"), $("q8-axis"), items, function (t) { return oneDecimal.format(t); });
         var range = "sales priced " + money.format(lo) + " to " + money.format(hi);
+        $("q8-heading").textContent = "Median days on market in each city, " + range;
         $("q8-answer").innerHTML = tops.length === 1
           ? "For " + range + ", the shortest median time on market is in <span class=\"accent\">" + esc(tops[0].label) + "</span>: " +
             oneDecimal.format(tops[0].value) + " days (" + plural(tops[0].sales, "sale", "sales") + " used)."
@@ -1980,18 +2208,19 @@
           if (D.city[i] === city && D.year[i] === year) { counts[D.month[i] - 1]++; total++; }
         }
         var empty = total === 0;
-        show($("q9-empty"), empty); show($("q9-chart"), !empty);
+        setEmpty("q9", empty);
         if (empty) { $("q9-answer").textContent = "No sales match these settings"; return; }
         var top = Math.max.apply(null, counts);
         var busiest = MONTHS.filter(function (m, k) { return counts[k] === top; });
         var cityName = D.cities[city];
+        $("q9-heading").textContent = "Sales in each month, " + cityName + ", " + year;
         $("q9-answer").innerHTML = busiest.length === 1
           ? "In " + esc(cityName) + " in " + year + ", the busiest month was <span class=\"key\">" + busiest[0] + "</span> with " + plural(top, "sale", "sales") + " (of " + count.format(total) + " in the year)."
           : "In " + esc(cityName) + " in " + year + ", the busiest months were tied: <span class=\"key\">" + names(busiest) + "</span>, with " + plural(top, "sale", "sales") + " each (of " + count.format(total) + " in the year).";
         drawColumns($("q9-plot"), $("q9-yaxis"), counts.map(function (n, k) {
-          return { n: n, top: n === top, text: n, tip: MONTHS[k] + " " + year + ": " + plural(n, "sale", "sales"), month: MONTHS[k] };
+          return { n: n, top: n === top, text: n, tip: MONTHS[k] + " " + year + "\n" + plural(n, "sale", "sales"), month: MONTHS[k] };
         }), top, true);
-        $("q9-xaxis").innerHTML = MONTHS.map(function (m) { return "<span>" + m.slice(0, 3) + "</span>"; }).join("");
+        $("q9-xaxis").innerHTML = MONTHS.map(function (m) { return '<span><em class="m-long">' + m.slice(0, 3) + '</em><em class="m-short">' + m.charAt(0) + "</em></span>"; }).join("");
       }
 
       // Column chart used by Q9 and Q10. cols: { n, top, text, tip }. When showCounts is set the count is written above each column.
@@ -2001,7 +2230,7 @@
           return '<i style="bottom:' + (t / axisMax) * 100 + '%"></i>';
         }).join("") + "</div>";
         plot.innerHTML = grid + '<div class="col-cols">' + cols.map(function (c) {
-          return '<div class="col-col' + (c.top ? " is-top" : "") + '" title="' + esc(c.tip) + '" data-count="' + c.n + '"' + (c.top ? ' data-top="true"' : "") +
+          return '<div class="col-col' + (c.top ? " is-top" : "") + '" data-tip="' + esc(c.tip) + '" data-count="' + c.n + '"' + (c.top ? ' data-top="true"' : "") +
             (c.month ? ' data-month="' + c.month + '"' : "") + ">" +
             (showCounts ? '<span class="col-count">' + c.n + "</span>" : "") +
             '<span class="col-bar" style="height:' + (c.n / axisMax) * 100 + '%"></span></div>';
@@ -2027,9 +2256,10 @@
           if (D.campus[i] === campus && D.price[i] >= PRICE_MIN && D.price[i] <= budget && D.beds[i] >= minBeds) miles.push(D.miles[i]);
         }
         var empty = miles.length === 0;
-        show($("q10-empty"), empty); show($("q10-chart"), !empty);
+        setEmpty("q10", empty);
         if (empty) { $("q10-answer").textContent = "No sales match these settings"; return; }
         var med = median(miles);
+        $("q10-heading").textContent = "Distance to campus of the matching homes in the " + siteUI.shortArea(D.campuses[campus]) + " area";
         $("q10-answer").innerHTML = "<span class=\"key\">" + plural(miles.length, "sale matches", "sales match") + "</span>. The median distance to campus is " +
           twoDecimals.format(med) + " miles.";
         // 1-mile bins from 0 to the farthest home in the whole dataset, the same for every setting.
@@ -2039,14 +2269,14 @@
         miles.forEach(function (m) { bins[Math.min(Math.floor(m / BIN), nBins - 1)]++; });
         var top = Math.max.apply(null, bins);
         drawColumns($("q10-plot"), $("q10-yaxis"), bins.map(function (n, b) {
-          return { n: n, top: false, tip: twoDecimals.format(b * BIN) + " to under " + twoDecimals.format((b + 1) * BIN) + " miles: " + plural(n, "sale", "sales") };
-        }), top, false);
+          return { n: n, top: false, tip: twoDecimals.format(b * BIN) + " to under " + twoDecimals.format((b + 1) * BIN) + " miles\n" + plural(n, "sale", "sales") };
+        }), top * 1.15, false);        // headroom, so the median label never sits on a column
         var pct = (med / xMax) * 100;
         var line = document.createElement("div");
-        line.className = "median-line" + (pct > 60 ? " is-right" : "");
+        line.className = "median-line" + (pct > 50 ? " is-right" : "");
         line.style.left = pct + "%";
         line.setAttribute("data-median", med);
-        line.innerHTML = "<b>Median " + twoDecimals.format(med) + " mi</b>";
+        line.innerHTML = "<b>Median " + twoDecimals.format(med) + " miles</b>";
         $("q10-plot").appendChild(line);
         var ticksHtml = "";
         for (var t = 0; t <= xMax; t += 2) ticksHtml += '<span style="left:' + (t / xMax) * 100 + '%">' + t + "</span>";
@@ -2075,6 +2305,7 @@
         q9.year.addEventListener("change", renderQ9);
         q10.campus.addEventListener("change", renderQ10);
         [q10.budget, q10.beds].forEach(function (el) { el.addEventListener("input", renderQ10); });
+        ["q7", "q8", "q9", "q10"].forEach(function (q) { $(q + "-answer").classList.remove("is-loading"); });
         renderQ7(); renderQ8(); renderQ9(); renderQ10();
         document.documentElement.setAttribute("data-interactive-ready", "true");
         document.dispatchEvent(new CustomEvent("interactive-ready"));      // the Explore section restores the Q7-Q10 settings from the link
@@ -2088,7 +2319,9 @@
         .then(function (d) { D = d; start(); })
         .catch(function () {
           ["q7", "q8", "q9", "q10"].forEach(function (q) {
-            $(q + "-answer").textContent = "The data could not be loaded. Open data/interactive_sales_rows.json to see it.";
+            var a = $(q + "-answer");
+            a.classList.remove("is-loading"); a.classList.add("is-error");
+            a.textContent = "These results could not be loaded. Check your internet connection, then reload the page.";
           });
         });
     })();
@@ -2389,7 +2622,7 @@
 
       // ---------- chart ----------
       var chart = null, lastRows = [];
-      function axisMoney(n) { return n >= 1e6 ? "$" + +(n / 1e6).toFixed(1) + "M" : n >= 1e3 ? "$" + Math.round(n / 1e3) + "K" : "$" + n; }
+      function axisMoney(n) { return n >= 1e6 ? "$" + +(n / 1e6).toFixed(1) + "M" : n >= 1e3 ? "$" + Math.round(n / 1e3) + "k" : "$" + n; }
       function drawChart(rows) {
         lastRows = rows;
         var box = $("ex-chart-box"), canvas = $("ex-chart");
@@ -2400,29 +2633,32 @@
         }
         box.hidden = !rows.length;
         if (!rows.length) return;
-        var cs = getComputedStyle(root), v = function (n) { return cs.getPropertyValue(n).trim(); };
-        var t = { text: v("--text"), sub: v("--text-secondary"), grid: v("--gridline"), bar: v("--muted") };
-        box.style.height = Math.max(150, rows.length * 38 + 60) + "px";
+        var t = siteUI.themeColors(), F = siteUI.FONT;
+        var room = siteUI.textWidth(rows.map(function (r) { return money(r.median); }), "600 11px " + F) + 12;
+        var yRoom = siteUI.axisRoom(rows.map(function (r) { return [r.city, num(r.sales) + (r.sales === 1 ? " sale" : " sales")]; }), 11);
+        box.style.height = Math.max(190, rows.length * 38 + 84) + "px";
         canvas.setAttribute("aria-label", "Bar chart of median sale price by city for the sales that match the filters. " +
           rows.map(function (r) { return r.city + ": " + money(r.median) + " from " + num(r.sales) + (r.sales === 1 ? " sale" : " sales"); }).join("; ") + ".");
         chart = new Chart(canvas, {
           type: "bar",
           plugins: [ChartDataLabels],
           data: { labels: rows.map(function (r) { return [r.city, num(r.sales) + (r.sales === 1 ? " sale" : " sales")]; }),
-            datasets: [{ data: rows.map(function (r) { return r.median; }), backgroundColor: t.bar, borderRadius: 3, maxBarThickness: 24 }] },
+            datasets: [{ data: rows.map(function (r) { return r.median; }), backgroundColor: t.muted, borderRadius: 3, maxBarThickness: 24 }] },
           options: {
             indexAxis: "y", responsive: true, maintainAspectRatio: false, animation: false,
+            layout: { padding: { right: room } },
             scales: {
-              x: { beginAtZero: true, grace: "30%", grid: { color: t.grid }, ticks: { color: t.sub, maxTicksLimit: 5, callback: axisMoney } },
-              y: { grid: { display: false }, ticks: { color: t.text, autoSkip: false, font: { size: 11 } } }
+              x: { beginAtZero: true, grid: { color: t.grid }, ticks: { color: t.sub, maxTicksLimit: 5, callback: axisMoney, font: { family: F, size: 11 } }, title: siteUI.axisTitle("Median sale price (USD)", t) },
+              y: { grid: { display: false }, ticks: { color: t.text, autoSkip: false, padding: 6, font: { family: F, size: 11 } }, title: siteUI.axisTitle("City, with its number of sales", t),
+                   afterFit: function (scale) { scale.width = yRoom; } }
             },
             plugins: {
               legend: { display: false },
-              datalabels: { display: true, anchor: "end", align: "end", clamp: true, color: t.text, font: { size: 11, weight: "600" }, formatter: function (x) { return money(x); } },
-              tooltip: { callbacks: {
+              datalabels: { display: true, anchor: "end", align: "end", clip: false, color: t.text, font: { family: F, size: 11, weight: 600 }, formatter: function (x) { return money(x); } },
+              tooltip: Object.assign(siteUI.tooltipStyle(t), { callbacks: {
                 title: function (items) { return rows[items[0].dataIndex].city; },
                 label: function (item) { var r = rows[item.dataIndex]; return "Median " + money(r.median) + " from " + num(r.sales) + (r.sales === 1 ? " sale" : " sales"); }
-              } }
+              } })
             }
           }
         });
@@ -2449,7 +2685,7 @@
         var pn = $("ex-price-note"), typed = [S.pmin, S.pmax].filter(function (x) { return x !== null; });
         var cut = typed.some(function (x) { return x < PRICE_MIN || x > PRICE_MAX; });
         pn.hidden = !cut;
-        if (cut) pn.textContent = "Prices are limited to " + money(PRICE_MIN) + " to " + money(PRICE_MAX) + " on this page, so a lowest or highest price outside that range is cut back to it.";
+        if (cut) pn.textContent = "Prices are limited to " + money(PRICE_MIN) + " to " + money(PRICE_MAX) + " on this page, so a minimum or maximum price outside that range is cut back to it.";
         // map selection
         $("ex-map-sel").textContent = mapIdx < 0 ? "No area selected." : "Map selection: " + S.map + " (" + num(byCampus[mapIdx].length) + (byCampus[mapIdx].length === 1 ? " sale" : " sales") + " match your filters).";
         $("ex-map-clear").disabled = mapIdx < 0;
@@ -2499,7 +2735,7 @@
           root.setAttribute("data-explore-ready", "true");
         })
         .catch(function (err) {
-          $("ex-status").textContent = "The sales could not be loaded (" + err.message + "). Open data/sales_columns.json to check that it exists.";
+          siteUI.error($("ex-status"), "The sales could not be loaded (" + err.message + "). Check your internet connection, then reload the page.");
         });
     })();
   </script>
