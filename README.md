@@ -81,7 +81,7 @@ The second command needs Node and Playwright with Chromium. It serves the reposi
 
 ## Explore the data: filters, map and shareable links
 
-The Explore section has its own filters, and they never change Q1 to Q6. It reads `data/sales_columns.json` (made by `scripts/make_site_data.py`) and Leaflet 1.9.4 from a CDN. Map tiles are CARTO Positron in light mode and CARTO Dark Matter in dark mode (data © OpenStreetMap contributors).
+The Explore section has its own filters, and they never change Q1 to Q6. It reads `data/sales_columns.json` (made by `scripts/make_site_data.py`) and Leaflet 1.9.4 from a CDN. Map tiles are the free standard OpenStreetMap tiles (no key needed; © OpenStreetMap contributors). Dark mode darkens the same tiles with a CSS filter.
 
 - **Scope.** Only sales from $10,000 to $5,000,000, inclusive. A minimum or maximum price outside that range is cut back, and the page says so.
 - **Filters.** Campus area or city, year sold (from `sale_date`), bedrooms (1 to 5, or 6 or more), a price range, a living-area range, and garage, basement and fireplace (Any, Yes, No, Unknown). A blank in the data is Unknown, never No, so choosing Yes or No leaves out the unknown homes.
