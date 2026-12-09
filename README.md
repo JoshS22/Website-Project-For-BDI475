@@ -90,6 +90,12 @@ The Explore section has its own filters, and they never change Q1 to Q6. It read
 - **Chart.** Median sale price by city for the matching sales.
 - **Links.** Every filter, the map selection and the Q7 to Q10 settings are saved in the address (for example `?year=2025&beds=3&map=University+of+Michigan&q7beds=4`). Only settings that differ from the defaults are written. "Copy link" copies the address, and opening it restores the same view.
 
+## Design: type and color
+
+- **Fonts.** Headings use Fraunces (700 for the page title, 600 for section titles) and everything else uses Inter (400 for body text and captions, 500 for form labels, 600 for answers). Both are free Google Fonts loaded with one `<link>` tag. If they cannot load, the page falls back to Georgia and the system sans-serif font. Sizes: page title 2 to 2.75 rem, section titles 1.625 rem, sub-headings 1.1875 rem, body 1 rem, captions 0.8125 rem.
+- **Palette.** Seven colors, each with a light and a dark version, defined once as CSS variables at the top of `index.html`: `--accent`, `--muted`, `--text`, `--text-secondary`, `--bg`, `--surface` and `--border`. Two helpers are made from them (`--on-accent` and `--gridline`). The charts, map markers, slider, buttons and inputs all read these variables, so changing a color there changes it everywhere.
+- **What uses the accent.** Only the answer cities and campus areas: Q1 (highest city), Q5 (slowest and fastest areas), Q6 (highest and lowest areas), Q7 (lowest city) and Q8 (shortest city). Every other bar, column, line, map marker and slider fill uses the muted color. The Q9 busiest month is named in bold and by the bold count above its column, not colored.
+
 ## Rerunning the scripts
 
 The site reads several JSON files made from the CSV. To remake them, run these from the repository root. The scripts find the files by their own location, so the folder you run them from does not matter.
