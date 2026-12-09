@@ -34,7 +34,7 @@ const server = http.createServer((req, res) => {
 
   const bars = async (q) => page.$$eval(`#${q}-bars .bar-row`, rows => rows.map(r => ({
     label: r.dataset.label, sales: +r.dataset.sales, value: r.dataset.value === '' ? null : +r.dataset.value,
-    top: r.dataset.top === 'true', tip: r.title, text: r.querySelector('.bar-value').textContent,
+    top: r.dataset.top === 'true', tip: r.dataset.tip, text: r.querySelector('.bar-value').textContent,
     labelText: r.querySelector('.bar-label').textContent })));
   const answer = (q) => page.$eval(`#${q}-answer`, e => e.textContent);
   const vis = (id) => page.$eval(id, e => !e.hidden);
@@ -152,6 +152,7 @@ const server = http.createServer((req, res) => {
 
   // ---- Page health
   await page.setViewportSize({ width: 360, height: 800 });
+  await page.waitForTimeout(400);   // let the charts finish resizing
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
   check('No horizontal scroll at phone width (360px)', !overflow);
   check('No console errors', errors.length === 0, errors.join(' | '));

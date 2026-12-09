@@ -22,6 +22,7 @@ https://joshs22.github.io/Website-Project-For-BDI475/
 | `data/site_summary.json`, `city_median_sale_price.json`, `distance_median_sale_price.json`, `university_summary.json` | Earlier summary files. The page no longer reads them. |
 | `docs/data_description_sheet.md` | What every column means, and five problems in the data |
 | `scripts/` | The scripts that make the JSON files, and a check of Q7 to Q10 against pandas (`check_interactive.py` and `check_interactive.js`) |
+| `favicon.svg`, `apple-touch-icon.png` | The browser-tab icon (it switches colors in dark mode) and the iPhone home-screen icon |
 | `AGENTS.md` | Project instructions for the AI coding agent |
 | `AGENT_LOG.md` | The log of work with the AI coding agent |
 | `.github/workflows/pages.yml` | Publishes the repository's files to GitHub Pages each time main is pushed. Nothing is built. |
@@ -67,7 +68,7 @@ These four sections recompute their charts and their written answers in the brow
 - **Q8.** Median days on market (contract date minus list date, only where both dates exist) for sales between the typed minimum and maximum. The shortest city (all ties) is highlighted and named.
 - **Q9.** Every sale with a sale date, at any price (no price rule), counted by month for the chosen city and year. Months with no sales are shown as zero. The busiest month (all ties) is named.
 - **Q10.** Sales in the chosen campus area with a price of $10,000 to the budget (budget included) and at least the minimum number of bedrooms (that number included). Median `miles_to_campus` and the number of matching sales, with a histogram in 1-mile bins (a bin includes its lower edge) and the median as a dashed line.
-- When nothing matches, the section says "No sales match these settings" instead of drawing an empty chart.
+- When nothing matches, the section shows a "No sales match these settings" box with a hint instead of drawing an empty chart.
 
 To check them against pandas, which reads the CSV directly and not the JSON file the page reads:
 
@@ -82,7 +83,7 @@ The second command needs Node and Playwright with Chromium. It serves the reposi
 
 The Explore section has its own filters, and they never change Q1 to Q6. It reads `data/sales_columns.json` (made by `scripts/make_site_data.py`) and Leaflet 1.9.4 from a CDN. Map tiles are CARTO Positron in light mode and CARTO Dark Matter in dark mode (data © OpenStreetMap contributors).
 
-- **Scope.** Only sales from $10,000 to $5,000,000, inclusive. A lowest or highest price outside that range is cut back, and the page says so.
+- **Scope.** Only sales from $10,000 to $5,000,000, inclusive. A minimum or maximum price outside that range is cut back, and the page says so.
 - **Filters.** Campus area or city, year sold (from `sale_date`), bedrooms (1 to 5, or 6 or more), a price range, a living-area range, and garage, basement and fireplace (Any, Yes, No, Unknown). A blank in the data is Unknown, never No, so choosing Yes or No leaves out the unknown homes.
 - **Living area.** A two-handle slider and two number boxes that stay in step both ways. The slider runs from 0 to the 99th percentile of living areas rounded up to the next 500 (computed in the browser); the right end means "no upper limit", and a larger number can be typed. Homes with a blank or 0 living area are left out only when the range is narrowed.
 - **Key numbers.** Median sale price, number of sales and median days on market (contract date minus list date, only where both dates exist). Medians are the average of the two middle values.
@@ -102,6 +103,15 @@ The Explore section has its own filters, and they never change Q1 to Q6. It read
 - **Cards.** Every section (Q1 to Q10, the summary, Explore, Compare, the sales table and Data and methods) is a card with the same inner order: title (with its Q tag), a short note, any controls, the answer sentence, then the chart or table in a lighter panel.
 - **Sticky header.** The site name, one link for each section (Q1 to Q10, Explore, Compare, Sales, Methods) and the light/dark toggle stay at the top of the screen while you scroll. On a narrow screen the links scroll sideways.
 - **Controls.** Every select, number box, button, slider, checkbox and radio (and the Any / Yes / No / Unknown choices) shares one set of colors and corner radius, gets a hover state, and shows a thick outline when reached with the Tab key.
+
+## Design: chart finish and finishing touches
+
+- **Titles and axes.** Every chart has a title above it and a title on each axis (the compare chart has a legend naming its two bars, and a title on each panel). Long campus names are shortened on axes and in the compare table (for example "UNC Chapel Hill", "UW-Madison", "Illinois"); the full name is in the tooltip and in the menus.
+- **Tooltips.** One style everywhere: the page's font, `--bg` for the background, `--text` for the title, `--text-secondary` for the body and `--border` for the outline, in both themes. The canvas charts configure it through Chart.js; Q7 to Q10 and the compare chart use a small HTML tooltip (`data-tip`) in place of the browser's `title` tooltips.
+- **Small screens.** Checked at 375, 768 and 1440 px. Value labels have their own room at the end of the bars. On a narrow screen Q7 and Q8 put each city's name above its bar, Q9 uses one-letter month names, and Q3's right-hand column shows only the rank unless a city moved.
+- **Messages.** One loading box (spinner), one error box (with a Reload button), one "No sales match" box, and a message for browsers with JavaScript turned off.
+- **Wording.** Sentence case for headings and labels; "Minimum" and "Maximum" for every range; "k" for thousands on axes; units written out ("days", "miles").
+- **Icon.** `favicon.svg` (an SVG that switches colors in dark mode) and `apple-touch-icon.png`.
 
 ## Rerunning the scripts
 
@@ -133,7 +143,7 @@ All of them use only Python's standard library. Running them again on the same C
 
 ## Tools we used
 
-Claude Code, an AI coding agent. It wrote the scripts and the page under the rules in `AGENTS.md`. The figures were checked against the CSV and the SQLite file, and the page was checked in a headless browser at phone and desktop widths.
+Claude Code, an AI coding agent. It wrote the scripts and the page under the rules in `AGENTS.md`. The figures were checked against the CSV and the SQLite file, and the page was checked in a headless browser at 375, 768 and 1440 px wide, in light and dark.
 
 Copilot was also used to monitor and fix pull requests if needed.
 
