@@ -350,6 +350,8 @@
     #ex-map.ex-map-dark .leaflet-control-attribution { background: var(--bg); color: var(--text-secondary); }
     #ex-map.ex-map-dark .leaflet-control-attribution a { color: var(--text); }
     #ex-map .ex-dots { position: absolute; top: 0; left: 0; pointer-events: none; }
+    #ex-map .ex-map-key { display: flex; align-items: center; gap: 0.375rem; padding: 0.25rem 0.5rem; font-size: 0.75rem; line-height: 1.2; color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 4px; }
+    #ex-map .ex-map-key i { width: 0.625rem; height: 0.625rem; border-radius: 50%; background: #00e5ff; border: 1px solid rgba(0, 60, 80, 0.55); box-sizing: border-box; }
     .ex-dots-toggle { display: inline-flex; align-items: center; gap: var(--space-2); font-size: 0.9375rem; cursor: pointer; }
     .ex-map-bar { display: flex; flex-wrap: wrap; align-items: center; gap:var(--space-2) var(--space-4); margin:var(--space-3) 0 0; }
     .ex-map-bar p { margin:0; font-size: 0.9375rem; }
@@ -2593,7 +2595,7 @@
         tileLayer.addTo(map);
       }
       // One small dot per sale that matches the filters, drawn on a single canvas (35,442 dots would be too slow as markers).
-      var dotCanvas = null, dotIds = [], dotsOn = true;
+      var dotCanvas = null, dotIds = [], dotsOn = true, DOT_COLOR = "#00e5ff"; // bright cyan, chosen on request for the home-sale dots
       function drawDots() {
         if (!map || !dotCanvas) return;
         var size = map.getSize(), dpr = window.devicePixelRatio || 1;
@@ -2607,8 +2609,10 @@
         ctx.clearRect(0, 0, size.x, size.y);
         if (!dotsOn) return;
         var r = Math.max(1.1, Math.min(3, (map.getZoom() - 6) * 0.35)), cs = getComputedStyle(root);
-        ctx.fillStyle = cs.getPropertyValue("--muted").trim() || "#667";
-        ctx.globalAlpha = 0.65;
+        ctx.fillStyle = DOT_COLOR;
+        ctx.strokeStyle = "rgba(0, 60, 80, 0.55)";
+        ctx.lineWidth = 0.5;
+        ctx.globalAlpha = 0.9;
         ctx.beginPath();
         for (var j = 0; j < dotIds.length; j++) {
           var i = dotIds[j];
@@ -2619,9 +2623,17 @@
           ctx.arc(pt.x, pt.y, r, 0, 6.2832);
         }
         ctx.fill();
+        ctx.stroke();
         ctx.globalAlpha = 1;
       }
       function initDots() {
+        var key = L.control({ position: "bottomleft" });
+        key.onAdd = function () {
+          var d = L.DomUtil.create("div", "ex-map-key");
+          d.innerHTML = '<i aria-hidden="true"></i> One home sale';
+          return d;
+        };
+        key.addTo(map);
         var pane = map.createPane("dots");
         pane.style.zIndex = 450; pane.style.pointerEvents = "none";
         dotCanvas = L.DomUtil.create("canvas", "ex-dots", pane);
