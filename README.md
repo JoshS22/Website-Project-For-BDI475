@@ -96,6 +96,13 @@ The Explore section has its own filters, and they never change Q1 to Q6. It read
 - **Palette.** Seven colors, each with a light and a dark version, defined once as CSS variables at the top of `index.html`: `--accent`, `--muted`, `--text`, `--text-secondary`, `--bg`, `--surface` and `--border`. Two helpers are made from them (`--on-accent` and `--gridline`). The charts, map markers, slider, buttons and inputs all read these variables, so changing a color there changes it everywhere.
 - **What uses the accent.** Only the answer cities and campus areas: Q1 (highest city), Q5 (slowest and fastest areas), Q6 (highest and lowest areas), Q7 (lowest city) and Q8 (shortest city). Every other bar, column, line, map marker and slider fill uses the muted color. The Q9 busiest month is named in bold and by the bold count above its column, not colored.
 
+## Design: layout and controls
+
+- **Spacing.** One scale of seven steps (4, 8, 12, 16, 24, 32 and 48 px) is defined as `--space-1` to `--space-7` at the top of `index.html`. Every margin, padding and gap in the page stylesheet uses it.
+- **Cards.** Every section (Q1 to Q10, the summary, Explore, Compare, the sales table and Data and methods) is a card with the same inner order: title (with its Q tag), a short note, any controls, the answer sentence, then the chart or table in a lighter panel.
+- **Sticky header.** The site name, one link for each section (Q1 to Q10, Explore, Compare, Sales, Methods) and the light/dark toggle stay at the top of the screen while you scroll. On a narrow screen the links scroll sideways.
+- **Controls.** Every select, number box, button, slider, checkbox and radio (and the Any / Yes / No / Unknown choices) shares one set of colors and corner radius, gets a hover state, and shows a thick outline when reached with the Tab key.
+
 ## Rerunning the scripts
 
 The site reads several JSON files made from the CSV. To remake them, run these from the repository root. The scripts find the files by their own location, so the folder you run them from does not matter.
