@@ -349,6 +349,8 @@
     #ex-map.ex-map-dark .leaflet-bar a { background: var(--surface); color: var(--text); border-color: var(--border); }
     #ex-map.ex-map-dark .leaflet-control-attribution { background: var(--bg); color: var(--text-secondary); }
     #ex-map.ex-map-dark .leaflet-control-attribution a { color: var(--text); }
+    #ex-map .ex-dots { position: absolute; top: 0; left: 0; pointer-events: none; }
+    .ex-dots-toggle { display: inline-flex; align-items: center; gap: var(--space-2); font-size: 0.9375rem; cursor: pointer; }
     .ex-map-bar { display: flex; flex-wrap: wrap; align-items: center; gap:var(--space-2) var(--space-4); margin:var(--space-3) 0 0; }
     .ex-map-bar p { margin:0; font-size: 0.9375rem; }
     .ex-chart-box { position: relative; width: 100%; }
@@ -750,10 +752,12 @@
           Hover over a marker to see how many sales match your filters there.
         </p>
         <div id="ex-map" role="region" aria-labelledby="ex-map-title"></div>
+        <p class="rule-note" id="ex-dots-note">Each small dot is one sale, at its own latitude and longitude, so busy cities look denser. The dots follow your filters.</p>
         <p class="rule-note" id="ex-tile-note" hidden>Some map tiles could not be loaded, so parts of the map may be blank. The markers still work.</p>
         <div class="ex-map-bar">
           <p id="ex-map-sel" role="status">No area selected.</p>
           <button type="button" class="btn" id="ex-map-clear" disabled>Clear map selection</button>
+          <label class="ex-dots-toggle"><input type="checkbox" id="ex-dots-on" checked> Show a dot for every sale</label>
         </div>
 
         <h3 class="ex-sub" id="ex-chart-title">Median sale price by city, for the sales that match</h3>
@@ -974,7 +978,7 @@
         Median sale price and median days on market are medians (the average of the two middle values). Days on market is the
         contract date minus the list date and needs both dates. For garage, basement and fireplace a blank in the data is
         Unknown, never No. A home with no living area on record (blank or 0) is left out only when the living-area range is narrowed.
-        Each map marker sits at the median latitude and longitude of all sales in that campus area. The filters, the map
+        Each map marker sits at the median latitude and longitude of all sales in that campus area. The small dots are one per sale, drawn at each sale's own latitude and longitude, and they follow the filters. The filters, the map
         selection and the Q7 to Q10 settings are saved in the page address.
       </p>
 
@@ -2588,6 +2592,46 @@
         });
         tileLayer.addTo(map);
       }
+      // One small dot per sale that matches the filters, drawn on a single canvas (35,442 dots would be too slow as markers).
+      var dotCanvas = null, dotIds = [], dotsOn = true;
+      function drawDots() {
+        if (!map || !dotCanvas) return;
+        var size = map.getSize(), dpr = window.devicePixelRatio || 1;
+        if (dotCanvas.width !== Math.round(size.x * dpr) || dotCanvas.height !== Math.round(size.y * dpr)) {
+          dotCanvas.width = Math.round(size.x * dpr); dotCanvas.height = Math.round(size.y * dpr);
+          dotCanvas.style.width = size.x + "px"; dotCanvas.style.height = size.y + "px";
+        }
+        L.DomUtil.setPosition(dotCanvas, map.containerPointToLayerPoint([0, 0]));
+        var ctx = dotCanvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, size.x, size.y);
+        if (!dotsOn) return;
+        var r = Math.max(1.1, Math.min(3, (map.getZoom() - 6) * 0.35)), cs = getComputedStyle(root);
+        ctx.fillStyle = cs.getPropertyValue("--muted").trim() || "#667";
+        ctx.globalAlpha = 0.65;
+        ctx.beginPath();
+        for (var j = 0; j < dotIds.length; j++) {
+          var i = dotIds[j];
+          if (!isFinite(D.lat[i]) || !isFinite(D.lon[i])) continue;
+          var pt = map.latLngToContainerPoint([D.lat[i], D.lon[i]]);
+          if (pt.x < -4 || pt.y < -4 || pt.x > size.x + 4 || pt.y > size.y + 4) continue;
+          ctx.moveTo(pt.x + r, pt.y);
+          ctx.arc(pt.x, pt.y, r, 0, 6.2832);
+        }
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+      function initDots() {
+        var pane = map.createPane("dots");
+        pane.style.zIndex = 450; pane.style.pointerEvents = "none";
+        dotCanvas = L.DomUtil.create("canvas", "ex-dots", pane);
+        dotCanvas.setAttribute("aria-hidden", "true");
+        map.on("move zoom resize viewreset", drawDots);
+        map.on("zoomstart", function () { dotCanvas.style.visibility = "hidden"; });
+        map.on("zoomend", function () { dotCanvas.style.visibility = ""; drawDots(); });
+        $("ex-dots-on").addEventListener("change", function () { dotsOn = this.checked; drawDots(); });
+        document.addEventListener("themechange", drawDots);
+      }
       function initMap() {
         var box = $("ex-map");
         if (typeof L === "undefined") { box.innerHTML = '<p class="ex-map-fail">The map could not be loaded. The filters, key numbers and chart still work, and the campus area filter does the same job as the map.</p>'; return; }
@@ -2603,6 +2647,7 @@
           m.on("click", function () { S.map = p.name; update(); });
           pins.push(m); bounds.push([p.lat, p.lon]);
         });
+        initDots();
         allBounds = bounds;
         map.fitBounds(bounds, { padding: [30, 30] });
       }
@@ -2710,6 +2755,9 @@
         // map selection
         $("ex-map-sel").textContent = mapIdx < 0 ? "No area selected." : "Map selection: " + S.map + " (" + num(byCampus[mapIdx].length) + (byCampus[mapIdx].length === 1 ? " sale" : " sales") + " match your filters).";
         $("ex-map-clear").disabled = mapIdx < 0;
+        dotIds = [];
+        byCampus.forEach(function (list) { for (var q = 0; q < list.length; q++) dotIds.push(list[q]); });
+        drawDots();
         updatePins(byCampus);
         zoomToSelection();
         // chart: median price of each city in the matching sales
