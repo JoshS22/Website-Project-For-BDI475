@@ -2603,7 +2603,29 @@
           m.on("click", function () { S.map = p.name; update(); });
           pins.push(m); bounds.push([p.lat, p.lon]);
         });
+        allBounds = bounds;
         map.fitBounds(bounds, { padding: [30, 30] });
+      }
+      // Zoom to the selected city or campus area (the map click wins over the place menu), and back out when it is cleared.
+      // The view is bounds of the sales' own coordinates (1st to 99th percentile, so a stray point cannot stretch it).
+      var allBounds = [], zoomKey = null;
+      function zoomToSelection() {
+        if (!map) return;
+        var key = S.map || S.place || "";
+        if (key === zoomKey) return;                       // other filters changing must not move the map
+        zoomKey = key;
+        var pts = [];
+        if (key) {
+          var city = D.cities.indexOf(key), campus = D.campuses.indexOf(key);
+          for (var i = 0; i < D.n; i++) {
+            if ((city >= 0 ? D.city[i] === city : D.campus[i] === campus) && isFinite(D.lat[i]) && isFinite(D.lon[i])) pts.push(i);
+          }
+        }
+        if (pts.length < 1) { map.flyToBounds(allBounds, { padding: [30, 30], duration: 0.8 }); return; }
+        var la = pick(pts, D.lat).sort(function (a, b) { return a - b; }), lo = pick(pts, D.lon).sort(function (a, b) { return a - b; });
+        var q = function (arr, f) { return arr[Math.round(f * (arr.length - 1))]; };
+        var b = [[q(la, 0.01), q(lo, 0.01)], [q(la, 0.99), q(lo, 0.99)]];
+        map.flyToBounds(b, { padding: [30, 30], duration: 0.8, maxZoom: 14 });
       }
       function updatePins(byCampus) {
         pins.forEach(function (m, k) {
@@ -2689,6 +2711,7 @@
         $("ex-map-sel").textContent = mapIdx < 0 ? "No area selected." : "Map selection: " + S.map + " (" + num(byCampus[mapIdx].length) + (byCampus[mapIdx].length === 1 ? " sale" : " sales") + " match your filters).";
         $("ex-map-clear").disabled = mapIdx < 0;
         updatePins(byCampus);
+        zoomToSelection();
         // chart: median price of each city in the matching sales
         var groups = {};
         ids.forEach(function (i) { (groups[D.city[i]] = groups[D.city[i]] || []).push(D.price[i]); });
