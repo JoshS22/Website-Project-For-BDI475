@@ -345,6 +345,7 @@
     #ex-map .leaflet-tooltip { color: var(--text); background: var(--bg); border-color: var(--border); font: 0.8125rem var(--font-body); }
     #ex-map .leaflet-tooltip-top:before { border-top-color: var(--border); }
     #ex-map .leaflet-container { font-family: var(--font-body); }
+    #ex-map.ex-map-dark .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.9); }
     #ex-map.ex-map-dark .leaflet-bar a { background: var(--surface); color: var(--text); border-color: var(--border); }
     #ex-map.ex-map-dark .leaflet-control-attribution { background: var(--bg); color: var(--text-secondary); }
     #ex-map.ex-map-dark .leaflet-control-attribution a { color: var(--text); }
@@ -2573,21 +2574,19 @@
 
       // ---------- map ----------
       var map = null, tileLayer = null, tileKind = "", pins = [], tileNoted = false;
-      var ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>';
+      var ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
       function applyTiles() {
         if (!map) return;
-        var kind = isDark() ? "dark" : "light";
-        $("ex-map").classList.toggle("ex-map-dark", kind === "dark");
-        if (kind === tileKind) return;
-        if (tileLayer) map.removeLayer(tileLayer);
-        tileLayer = L.tileLayer("https://{s}.basemaps.cartocdn.com/" + (kind === "dark" ? "dark_all" : "light_all") + "/{z}/{x}/{y}{r}.png",
-          { subdomains: "abcd", maxZoom: 19, attribution: ATTR });
+        // One free OpenStreetMap tile layer. Dark mode darkens it with CSS (.ex-map-dark .leaflet-tile-pane).
+        $("ex-map").classList.toggle("ex-map-dark", isDark());
+        if (tileLayer) return;
+        tileLayer = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: ATTR });
         tileLayer.on("tileerror", function () {
           if (tileNoted) return;
           tileNoted = true;
           $("ex-tile-note").hidden = false;
         });
-        tileLayer.addTo(map); tileKind = kind;
+        tileLayer.addTo(map);
       }
       function initMap() {
         var box = $("ex-map");
