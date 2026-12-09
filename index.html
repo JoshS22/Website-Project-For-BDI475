@@ -6,6 +6,8 @@
   <title>College-Town Home Sales</title>
   <!-- An empty icon, so the browser doesn't log an error looking for favicon.ico -->
   <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
   <style>
     :root {
       color-scheme: light dark;
@@ -14,16 +16,13 @@
       --text-primary: #0b0b0b;
       --text-secondary: #52514e;
       --gridline: rgba(11, 11, 11, 0.08);
-<<<<<<< HEAD
       --accent: #2a78d6;
       --alt: #d4651f;
       --muted: #b4b3ad;
-=======
       --border: #85847f;
       --series-1: #2a78d6;
       --series-2: #c2570c;
       --focus: #1f66bd;
->>>>>>> origin/main
     }
     @media (prefers-color-scheme: dark) {
       :root:not([data-theme="light"]) {
@@ -32,16 +31,13 @@
         --text-primary: #f0efec;
         --text-secondary: #c3c2b7;
         --gridline: rgba(240, 239, 236, 0.1);
-<<<<<<< HEAD
         --accent: #3987e5;
         --alt: #ee8a4a;
         --muted: #5f5e5a;
-=======
         --border: #8d8c85;
         --series-1: #3987e5;
         --series-2: #f0883a;
         --focus: #7db3f5;
->>>>>>> origin/main
       }
     }
     :root[data-theme="light"] { color-scheme: light; }
@@ -52,24 +48,17 @@
       --text-primary: #f0efec;
       --text-secondary: #c3c2b7;
       --gridline: rgba(240, 239, 236, 0.1);
-<<<<<<< HEAD
       --accent: #3987e5;
       --alt: #ee8a4a;
       --muted: #5f5e5a;
-=======
       --border: #8d8c85;
       --series-1: #3987e5;
       --series-2: #f0883a;
       --focus: #7db3f5;
->>>>>>> origin/main
     }
     * { box-sizing: border-box; }
     body {
-<<<<<<< HEAD
-      max-width: 52rem;
-=======
       max-width: 72rem;
->>>>>>> origin/main
       margin: 0 auto;
       padding: 2rem 1rem 3rem;
       font-family: system-ui, sans-serif;
@@ -168,11 +157,10 @@
     .data-table tr.is-highlight td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
     .sub-title { font-size: 1rem; font-weight: 600; margin: 2rem 0 0.25rem; }
 
-<<<<<<< HEAD
     /* Interactive Q7-Q10 sections */
-    :root { --accent: #c2410c; }
-    @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --accent: #fb923c; } }
-    :root[data-theme="dark"] { --accent: #fb923c; }
+    :root { --ix-accent: #c2410c; }
+    @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --ix-accent: #fb923c; } }
+    :root[data-theme="dark"] { --ix-accent: #fb923c; }
     .controls { display: flex; flex-wrap: wrap; gap: 0.75rem 1rem; margin: 0 0 1rem; }
     .controls label { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.8125rem; color: var(--text-secondary); max-width: 100%; min-width: 0; }
     .controls select, .controls input {
@@ -183,14 +171,14 @@
     }
     .controls input[type="number"] { width: 10rem; }
     .answer { font-size: 1rem; font-weight: 600; margin: 0 0 1rem; min-height: 1.5em; }
-    .answer .accent, .bar-row.is-top .bar-label { color: var(--accent); }
+    .answer .accent, .bar-row.is-top .bar-label { color: var(--ix-accent); }
     .empty-message {
       border: 1px dashed var(--text-secondary); border-radius: 6px; padding: 1rem;
       text-align: center; color: var(--text-secondary); margin: 0 0 1rem;
     }
     .ix-chart .bar-row, .ix-chart .axis { grid-template-columns: minmax(5rem, 8rem) 1fr 6rem; }
-    .ix-chart .bar-row.is-top .bar { background: var(--accent); }
-    .ix-chart .bar-row.is-top .bar-value { color: var(--accent); font-weight: 600; }
+    .ix-chart .bar-row.is-top .bar { background: var(--ix-accent); }
+    .ix-chart .bar-row.is-top .bar-value { color: var(--ix-accent); font-weight: 600; }
     .ix-chart .bar-row.is-empty .bar-value, .ix-chart .bar-row.is-empty .bar-label { color: var(--text-secondary); }
 
     .col-chart { display: grid; grid-template-columns: 2.25rem 1fr; column-gap: 0.25rem; margin: 0 0 0.5rem; }
@@ -201,19 +189,18 @@
     .col-cols { position: absolute; inset: 0; display: flex; align-items: stretch; gap: 3px; }
     .col-col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; cursor: default; }
     .col-bar { width: 100%; background: var(--series-1); border-radius: 3px 3px 0 0; }
-    .col-col.is-top .col-bar { background: var(--accent); }
+    .col-col.is-top .col-bar { background: var(--ix-accent); }
     .col-col:hover .col-bar { filter: brightness(1.12); }
     .col-count { font-size: 0.75rem; font-variant-numeric: tabular-nums; margin-bottom: 2px; }
-    .col-col.is-top .col-count { color: var(--accent); font-weight: 600; }
+    .col-col.is-top .col-count { color: var(--ix-accent); font-weight: 600; }
     .col-xaxis { grid-column: 2; position: relative; height: 1.25rem; font-size: 0.75rem; color: var(--text-secondary); margin-top: 0.25rem; }
     .col-xaxis span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
     .col-xaxis.is-months { display: flex; gap: 3px; }
     .col-xaxis.is-months span { position: static; transform: none; flex: 1 1 0; text-align: center; min-width: 0; overflow: hidden; }
-    .median-line { position: absolute; top: 0; bottom: 0; width: 0; border-left: 2px dashed var(--accent); pointer-events: none; }
-    .median-line b { position: absolute; top: 0; left: 4px; font-size: 0.75rem; white-space: nowrap; color: var(--accent); background: var(--surface-1); padding: 0 2px; }
+    .median-line { position: absolute; top: 0; bottom: 0; width: 0; border-left: 2px dashed var(--ix-accent); pointer-events: none; }
+    .median-line b { position: absolute; top: 0; left: 4px; font-size: 0.75rem; white-space: nowrap; color: var(--ix-accent); background: var(--surface-1); padding: 0 2px; }
     .median-line.is-right b { left: auto; right: 4px; }
     .axis-caption { text-align: center; font-size: 0.75rem; color: var(--text-secondary); margin: 0 0 0.5rem; }
-=======
     /* Side-by-side comparison */
     .swatch { display: inline-block; width: 0.75rem; height: 0.75rem; border-radius: 2px; margin-right: 0.4rem; vertical-align: -0.05rem; }
     .swatch-a { background: var(--series-1); }
@@ -266,7 +253,76 @@
       .pager { justify-content: space-between; }
     }
     @media (prefers-reduced-motion: reduce) { .bar { transition: none; } }
->>>>>>> origin/main
+
+    /* Explore the data: filters, map, range slider, feature filters, shareable link */
+    .explore .ex-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 0.75rem 1rem; align-items: end; margin: 1rem 0; }
+    .explore .field select, .explore .field input { width: 100%; }
+    .explore fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+    .explore legend { padding: 0; font-size: 0.8125rem; color: var(--text-secondary); margin-bottom: 0.25rem; }
+    .ex-block { margin: 1rem 0; }
+    .ex-area-row { display: grid; grid-template-columns: minmax(8rem, 10rem) 1fr minmax(8rem, 10rem); gap: 0.75rem 1rem; align-items: end; }
+    .ex-readout { font-size: 0.875rem; color: var(--text-secondary); margin: 0.25rem 0 0; font-variant-numeric: tabular-nums; }
+    .ex-readout strong { color: var(--text-primary); font-weight: 600; }
+    .ex-range { --lo: 0; --hi: 1; --thumb: 1.375rem; position: relative; height: 2.5rem; }
+    .ex-range .ex-track, .ex-range .ex-fill { position: absolute; top: 50%; height: 4px; margin-top: -2px; border-radius: 2px; }
+    .ex-range .ex-track { left: calc(var(--thumb) / 2); right: calc(var(--thumb) / 2); background: color-mix(in srgb, var(--text-secondary) 40%, transparent); }
+    .ex-range .ex-fill { left: calc(var(--lo) * (100% - var(--thumb)) + var(--thumb) / 2); right: calc((1 - var(--hi)) * (100% - var(--thumb)) + var(--thumb) / 2); background: var(--series-1); }
+    .ex-range input[type="range"] {
+      position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; min-height: 0;
+      background: none; border: 0; pointer-events: none; -webkit-appearance: none; appearance: none;
+    }
+    .ex-range input[type="range"].is-top { z-index: 2; }
+    .ex-range input[type="range"]:focus-visible { outline: none; }
+    .ex-range input[type="range"]::-webkit-slider-runnable-track { background: transparent; height: 100%; }
+    .ex-range input[type="range"]::-moz-range-track { background: transparent; height: 100%; }
+    .ex-range input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none; pointer-events: auto; cursor: grab;
+      width: var(--thumb); height: var(--thumb); margin-top: calc((2.5rem - var(--thumb)) / 2); border-radius: 50%;
+      background: var(--surface-1); border: 3px solid var(--series-1); box-sizing: border-box;
+    }
+    .ex-range input[type="range"]::-moz-range-thumb {
+      pointer-events: auto; cursor: grab; width: var(--thumb); height: var(--thumb); border-radius: 50%;
+      background: var(--surface-1); border: 3px solid var(--series-1); box-sizing: border-box;
+    }
+    .ex-range input[type="range"]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px var(--focus); }
+    .ex-range input[type="range"]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 3px var(--focus); }
+    .ex-features { display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem; }
+    .ex-seg { display: inline-flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+    .ex-seg label { position: relative; display: block; }
+    .ex-seg input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+    .ex-seg span { display: block; padding: 0.45rem 0.7rem; min-height: 2.5rem; line-height: 1.5rem; font-size: 0.9375rem; background: var(--surface-2); color: var(--text-primary); border-left: 1px solid var(--border); }
+    .ex-seg label:first-child span { border-left: 0; }
+    .ex-seg input:checked + span { background: var(--text-primary); color: var(--surface-1); font-weight: 600; }
+    .ex-seg input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: -3px; }
+    .ex-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin: 1rem 0 0; }
+    .ex-actions .ex-msg { font-size: 0.875rem; color: var(--text-secondary); }
+    .explore .summary-cards { margin-top: 1.25rem; }
+    .ex-sub { font-size: 1rem; font-weight: 600; margin: 1.75rem 0 0.25rem; }
+    #ex-map { height: 24rem; border: 1px solid var(--border); border-radius: 6px; isolation: isolate; background: var(--surface-2); }
+    #ex-map.ex-map-dark { background: #1a1a19; }
+    #ex-map .ex-map-fail { padding: 1rem; margin: 0; color: var(--text-secondary); }
+    .ex-pin { background: none; border: 0; }
+    .ex-pin span { display: block; width: 100%; height: 100%; border-radius: 50%; background: var(--series-1); border: 3px solid #fff; box-shadow: 0 0 0 1px #0b0b0b; box-sizing: border-box; transition: transform 0.1s; }
+    .ex-pin:hover span { transform: scale(1.15); }
+    .ex-pin.is-selected span { background: var(--series-2); transform: scale(1.35); }
+    .ex-pin.is-empty span { opacity: 0.4; }
+    .ex-pin:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 50%; }
+    #ex-map .leaflet-tooltip { color: #0b0b0b; font: 0.8125rem system-ui, sans-serif; }
+    #ex-map.ex-map-dark .leaflet-bar a { background: #272726; color: #f0efec; border-color: #5f5e5a; }
+    #ex-map.ex-map-dark .leaflet-control-attribution { background: rgba(26, 26, 25, 0.8); color: #c3c2b7; }
+    #ex-map.ex-map-dark .leaflet-control-attribution a { color: #7db3f5; }
+    .ex-map-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin: 0.75rem 0 0; }
+    .ex-map-bar p { margin: 0; font-size: 0.9375rem; }
+    .ex-chart-box { position: relative; width: 100%; }
+    @media (max-width: 40rem) {
+      .ex-area-row { grid-template-columns: 1fr 1fr; }
+      .ex-area-row .ex-range-cell { grid-column: 1 / -1; order: -1; }
+      #ex-map { height: 18rem; }
+      .ex-seg { width: 100%; }
+      .ex-seg label { flex: 1 1 0; }
+      .ex-features fieldset { width: 100%; }
+      .ex-actions .btn { flex: 1 1 auto; justify-content: center; }
+    }
   </style>
   <script>
     (function () {
@@ -397,60 +453,92 @@
             <tbody id="city-rows"></tbody>
           </table>
         </div>
-<<<<<<< HEAD
       </section>
     </div>
-=======
-      </div>
-      <p class="rule-note" id="distance-note"></p>
-    </section>
-
-    <section aria-labelledby="uiuc-title">
-      <h2 class="chart-title" id="uiuc-title">University of Illinois area: Champaign, Urbana and Savoy</h2>
+    <section aria-labelledby="explore-title" id="explore" class="explore">
+      <h2 class="chart-title" id="explore-title">Explore the data</h2>
       <p class="chart-note">
-        Homes in Champaign, Urbana and Savoy are assigned to the University of Illinois Urbana-Champaign.
-        The table compares all 11 universities in the dataset, and the Illinois row is highlighted.
+        Narrow the sales by place, year, bedrooms, price, living area and features, or click a campus area on the map.
+        The key numbers, the map and the chart below follow your choices. These filters change only this section:
+        Q1 to Q6 above always use the full dataset. Only sales priced $10,000 to $5,000,000 are used here.
+        Your choices are saved in the page address, so a copied link opens the same view.
       </p>
-      <p class="chart-status" id="uni-status" role="status">Loading the table…</p>
-      <div class="table-wrap">
-        <table class="data-table" aria-labelledby="uiuc-title">
-          <thead>
-            <tr>
-              <th scope="col">University</th>
-              <th scope="col">Sales</th>
-              <th scope="col">Median sale price</th>
-              <th scope="col">Median days on market</th>
-              <th scope="col">Sales with both dates</th>
-            </tr>
-          </thead>
-          <tbody id="uni-rows"></tbody>
-        </table>
-      </div>
-      <p class="rule-note" id="uni-note"></p>
-      <p class="rule-note">
-        Sales counts every sale. Median sale price uses sales of $10,000 or more. Median days on market is the
-        contract date minus the list date, on rows that have both dates: a blank date is never counted as zero.
-        The median is used, not the mean.
-      </p>
+      <p class="chart-status" id="ex-status" role="status">Loading the sales…</p>
 
-      <h3 class="sub-title" id="cities-title">The three cities in the Illinois area</h3>
-      <div class="table-wrap">
-        <table class="data-table" aria-labelledby="cities-title">
-          <thead>
-            <tr>
-              <th scope="col">City</th>
-              <th scope="col">Sales</th>
-              <th scope="col">Median sale price</th>
-              <th scope="col">Median days on market</th>
-              <th scope="col">Sales with both dates</th>
-            </tr>
-          </thead>
-          <tbody id="city-rows"></tbody>
-        </table>
+      <div id="ex-body" hidden>
+        <div role="group" aria-labelledby="ex-filters-title">
+          <h3 class="sr-only" id="ex-filters-title">Filters</h3>
+          <div class="ex-grid">
+            <label class="field">Campus area or city
+              <select id="ex-place"></select></label>
+            <label class="field">Year sold
+              <select id="ex-year"></select></label>
+            <label class="field">Bedrooms
+              <select id="ex-beds"></select></label>
+            <label class="field">Lowest price ($)
+              <input type="number" id="ex-pmin" inputmode="decimal" min="0" step="any" placeholder="10,000"></label>
+            <label class="field">Highest price ($)
+              <input type="number" id="ex-pmax" inputmode="decimal" min="0" step="any" placeholder="5,000,000"></label>
+          </div>
+          <p class="rule-note" id="ex-price-note" hidden></p>
+
+          <fieldset class="ex-block">
+            <legend>Living area (sq ft)</legend>
+            <div class="ex-area-row">
+              <label class="field">Smallest
+                <input type="number" id="ex-amin" inputmode="decimal" min="0" step="any" placeholder="No minimum"></label>
+              <div class="ex-range-cell">
+                <div class="ex-range" id="ex-range">
+                  <div class="ex-track"></div><div class="ex-fill"></div>
+                  <input type="range" id="ex-rmin" min="0" step="50" aria-label="Smallest living area, square feet">
+                  <input type="range" id="ex-rmax" min="0" step="50" aria-label="Largest living area, square feet">
+                </div>
+              </div>
+              <label class="field">Largest
+                <input type="number" id="ex-amax" inputmode="decimal" min="0" step="any" placeholder="No maximum"></label>
+            </div>
+            <p class="ex-readout" id="ex-area-readout"></p>
+          </fieldset>
+
+          <div class="ex-features ex-block" id="ex-features"></div>
+          <p class="rule-note">
+            Garage, basement and fireplace: a blank in the data is <strong>Unknown</strong>, never No.
+            Choosing Yes or No leaves out the homes where it is unknown. Homes with no living area on record
+            (blank or 0) are left out only when you narrow the living-area range.
+          </p>
+
+          <div class="ex-actions">
+            <button type="button" class="btn" id="ex-copy">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.5 1.5"/><path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.5-1.5"/></svg>
+              <span>Copy link</span></button>
+            <button type="button" class="btn" id="ex-reset">Reset filters</button>
+            <span class="ex-msg" id="ex-copy-msg" role="status"></span>
+          </div>
+        </div>
+
+        <div class="summary-cards" id="ex-cards" aria-live="polite"></div>
+        <p class="rule-note" id="ex-cards-note"></p>
+        <div class="empty-state" id="ex-empty" hidden>No sales match these filters. Widen a filter, or clear the map selection.</div>
+
+        <h3 class="ex-sub" id="ex-map-title">Map of campus areas</h3>
+        <p class="chart-note">
+          One marker per campus area, placed at the median latitude and longitude of that area's sales.
+          Click a marker, or focus it and press Enter, to filter the numbers and chart to that area.
+          Hover over a marker to see how many sales match your filters there.
+        </p>
+        <div id="ex-map" role="region" aria-labelledby="ex-map-title"></div>
+        <p class="rule-note" id="ex-tile-note" hidden>Some map tiles could not be loaded, so parts of the map may be blank. The markers still work.</p>
+        <div class="ex-map-bar">
+          <p id="ex-map-sel" role="status">No area selected.</p>
+          <button type="button" class="btn" id="ex-map-clear" disabled>Clear map selection</button>
+        </div>
+
+        <h3 class="ex-sub" id="ex-chart-title">Median sale price by city, for the sales that match</h3>
+        <p class="chart-note" id="ex-chart-note"></p>
+        <div class="ex-chart-box" id="ex-chart-box"><canvas id="ex-chart" role="img" aria-label="Bar chart of median sale price by city for the sales that match the filters"></canvas></div>
       </div>
     </section>
 
-<<<<<<< HEAD
     <section aria-labelledby="q7-title">
       <h2 class="chart-title" id="q7-title">Q7: Where is the median price lowest for a given number of bedrooms?</h2>
       <p class="chart-note">Choose a number of bedrooms. Each bar is a city's median sale price for homes with exactly that many bedrooms. Every city is listed, with its number of sales.</p>
@@ -531,7 +619,6 @@
       </div>
       <p class="rule-note">Rule: a sale matches when its price is at most your budget (the budget is included), it has at least your minimum number of bedrooms (that number is included), and its price is from $10,000 to $5,000,000. Sales outside that price range are never used. A bin includes its lower edge, so a home exactly 3.0 miles away is in the 3 to 4 mile bin.</p>
     </section>
-=======
     <section aria-labelledby="compare-title" id="compare">
       <h2 class="chart-title" id="compare-title">Compare two places side by side</h2>
       <p class="chart-note">
@@ -646,6 +733,16 @@
         sale date.
       </p>
 
+      <h3>Explore the data</h3>
+      <p>
+        The Explore section uses only sales priced $10,000 to $5,000,000, inclusive, and its filters never change Q1 to Q6.
+        Median sale price and median days on market are medians (the average of the two middle values). Days on market is the
+        contract date minus the list date and needs both dates. For garage, basement and fireplace a blank in the data is
+        Unknown, never No. A home with no living area on record (blank or 0) is left out only when the living-area range is narrowed.
+        Each map marker sits at the median latitude and longitude of all sales in that campus area. The filters, the map
+        selection and the Q7 to Q10 settings are saved in the page address.
+      </p>
+
       <h3>Rounding</h3>
       <p>Prices are shown in whole dollars, and every other figure to one decimal. Halves round up. Zip code, county FIPS code and parcel number are read as text.</p>
 
@@ -654,8 +751,6 @@
 
       <p class="made-with">The charts on this page were made with Claude Code on December 8, 2026.</p>
     </section>
->>>>>>> origin/main
->>>>>>> origin/main
   </main>
   <footer>
     <p>Data: College-town home sales dataset, version 1.0 (2026). University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. Data collected March 2026.</p>
@@ -663,6 +758,8 @@
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script>
     (function () {
       "use strict";
@@ -1837,6 +1934,7 @@
         [q10.budget, q10.beds].forEach(function (el) { el.addEventListener("input", renderQ10); });
         renderQ7(); renderQ8(); renderQ9(); renderQ10();
         document.documentElement.setAttribute("data-interactive-ready", "true");
+        document.dispatchEvent(new CustomEvent("interactive-ready"));      // the Explore section restores the Q7-Q10 settings from the link
       }
 
       fetch(DATA_URL)
@@ -1849,6 +1947,416 @@
           ["q7", "q8", "q9", "q10"].forEach(function (q) {
             $(q + "-answer").textContent = "The data could not be loaded. Open data/interactive_sales_rows.json to see it.";
           });
+        });
+    })();
+
+    // Explore the data: filters, map, range slider, feature filters and a shareable link.
+    // This section reads its own copy of the rows and never changes anything in Q1-Q6.
+    (function () {
+      "use strict";
+      var DATA_URL = "data/sales_columns.json";
+      var PRICE_MIN = 10000, PRICE_MAX = 5000000;       // the site-wide valid price rule, both ends included
+      var root = document.documentElement;
+      var $ = function (id) { return document.getElementById(id); };
+      var moneyFmt = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+      var countFmt = new Intl.NumberFormat("en-US");
+      var daysFmt = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 });
+      function money(n) { return moneyFmt.format(n); }
+      function num(n) { return countFmt.format(n); }
+      function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+      function isDark() {
+        return (root.getAttribute("data-theme") || (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) === "dark";
+      }
+
+      // One median for the whole section: the average of the two middle values, like pandas.
+      function median(values) {
+        if (!values.length) return null;
+        var a = values.slice().sort(function (x, y) { return x - y; }), m = a.length >> 1;
+        return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2;
+      }
+      // Dates are read as UTC so a day count is never off by one.
+      function utcDay(s) { return Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)) / 86400000; }
+
+      // ---------- state, and what the address bar holds ----------
+      var KEYS = ["place", "year", "beds", "pmin", "pmax", "amin", "amax", "garage", "basement", "fireplace", "map"];
+      var FEATURES = [["garage", "Garage"], ["basement", "Basement"], ["fireplace", "Fireplace"]];
+      var FEATURE_CHOICES = [["any", "Any"], ["yes", "Yes"], ["no", "No"], ["unknown", "Unknown"]];
+      var BEDS_CHOICES = [["any", "Any number"], ["1", "1"], ["2", "2"], ["3", "3"], ["4", "4"], ["5", "5"], ["6plus", "6 or more"]];
+      function freshState() {
+        return { place: "", year: "", beds: "any", pmin: null, pmax: null, amin: null, amax: null, garage: "any", basement: "any", fireplace: "any", map: "" };
+      }
+      var S = freshState();
+      var START = new URLSearchParams(window.location.search);   // what the link held when the page opened
+
+      // The Q7-Q10 controls whose settings also live in the address.
+      var QCTRL = [
+        { key: "q7beds", id: "q7-beds", by: "value" }, { key: "q8min", id: "q8-min" }, { key: "q8max", id: "q8-max" },
+        { key: "q9city", id: "q9-city", by: "text" }, { key: "q9year", id: "q9-year", by: "value" },
+        { key: "q10campus", id: "q10-campus", by: "text" }, { key: "q10budget", id: "q10-budget" }, { key: "q10beds", id: "q10-beds" }
+      ];
+      var qDefaults = null;     // set once Q7-Q10 are ready
+      function qValue(c) {
+        var el = $(c.id);
+        if (el.tagName !== "SELECT") return el.value;
+        var o = el.options[el.selectedIndex];
+        return o ? (c.by === "text" ? o.text : o.value) : "";
+      }
+      function writeURL() {
+        var p = new URLSearchParams(window.location.search), blank = freshState();
+        if (D) {      // until the sales have loaded, leave the Explore part of the address alone
+          KEYS.forEach(function (k) { p.delete(k); });
+          KEYS.forEach(function (k) { if (S[k] !== blank[k]) p.set(k, String(S[k])); });
+        }
+        if (qDefaults) {
+          QCTRL.forEach(function (c) { p.delete(c.key); });
+          QCTRL.forEach(function (c) { var v = qValue(c); if (v !== qDefaults[c.key]) p.set(c.key, v); });
+        }
+        var q = p.toString();
+        try { window.history.replaceState(null, "", window.location.pathname + (q ? "?" + q : "") + window.location.hash); } catch (e) { /* the link still works when copied from the bar */ }
+      }
+      function numberParam(p, key) {
+        if (!p.has(key) || p.get(key).trim() === "") return null;
+        var v = Number(p.get(key));
+        return isFinite(v) && v >= 0 ? v : null;
+      }
+      // Read the address into S. A value that does not exist in the data is ignored.
+      function readURL(p) {
+        var s = freshState();
+        if (p.has("place") && (D.cities.indexOf(p.get("place")) >= 0 || D.campuses.indexOf(p.get("place")) >= 0)) s.place = p.get("place");
+        if (p.has("year") && D.years.indexOf(Number(p.get("year"))) >= 0) s.year = String(Number(p.get("year")));
+        if (p.has("beds") && BEDS_CHOICES.some(function (b) { return b[0] === p.get("beds"); })) s.beds = p.get("beds");
+        ["pmin", "pmax", "amin", "amax"].forEach(function (k) { s[k] = numberParam(p, k); });
+        FEATURES.forEach(function (f) {
+          if (p.has(f[0]) && FEATURE_CHOICES.some(function (c) { return c[0] === p.get(f[0]); })) s[f[0]] = p.get(f[0]);
+        });
+        if (p.has("map") && D.campuses.indexOf(p.get("map")) >= 0) s.map = p.get("map");
+        return s;
+      }
+
+      // ---------- data ----------
+      var D = null;
+      var SL_MAX = 6000, SL_STEP = 50;
+      function build(raw) {
+        var c = raw.columns, n = raw.rows;
+        var d = { n: n, cities: raw.lookups.city_state, campuses: raw.lookups.university };
+        d.price = c.sale_price; d.beds = c.beds;
+        d.city = c.city_state; d.campus = c.university;
+        d.lat = c.latitude; d.lon = c.longitude;
+        d.area = new Int32Array(n); d.year = new Int16Array(n); d.dom = new Int16Array(n);
+        d.flag = { garage: new Int8Array(n), basement: new Int8Array(n), fireplace: new Int8Array(n) };
+        var years = {}, areas = [];
+        for (var i = 0; i < n; i++) {
+          d.area[i] = c.living_area_sqft[i] === null ? -1 : c.living_area_sqft[i];
+          var sd = c.sale_date[i];
+          d.year[i] = sd ? +sd.slice(0, 4) : 0;
+          if (sd) years[+sd.slice(0, 4)] = true;
+          var ld = c.list_date[i], cd = c.contract_date[i];
+          d.dom[i] = ld && cd ? utcDay(cd) - utcDay(ld) : -1;      // days on market needs both dates; a blank is never 0
+          d.flag.garage[i] = c.has_garage[i] === null ? -1 : c.has_garage[i];
+          d.flag.basement[i] = c.has_basement[i] === null ? -1 : c.has_basement[i];
+          d.flag.fireplace[i] = c.has_fireplace[i] === null ? -1 : c.has_fireplace[i];
+          if (d.price[i] >= PRICE_MIN && d.price[i] <= PRICE_MAX && d.area[i] > 0) areas.push(d.area[i]);
+        }
+        d.years = Object.keys(years).map(Number).sort(function (a, b) { return a - b; });
+        // The slider runs from 0 to the 99th percentile of living areas, rounded up to the next 500. The top end means "no upper limit".
+        areas.sort(function (a, b) { return a - b; });
+        SL_MAX = Math.ceil(areas[Math.floor(0.99 * (areas.length - 1))] / 500) * 500;
+        // Campus markers: the median latitude and longitude of every sale in the area.
+        d.pins = d.campuses.map(function (name, k) {
+          var la = [], lo = [];
+          for (var i = 0; i < n; i++) if (d.campus[i] === k) { la.push(d.lat[i]); lo.push(d.lon[i]); }
+          return { name: name, lat: median(la), lon: median(lo) };
+        });
+        return d;
+      }
+
+      // ---------- filtering ----------
+      function ordered(a, b) { return a !== null && b !== null && a > b ? [b, a] : [a, b]; }
+      function pricePair() { var o = ordered(S.pmin, S.pmax); return [Math.max(PRICE_MIN, o[0] === null ? PRICE_MIN : o[0]), Math.min(PRICE_MAX, o[1] === null ? PRICE_MAX : o[1])]; }
+      // All filters except the map selection, so every marker can show its own count.
+      function filtered() {
+        var pr = pricePair(), ar = ordered(S.amin, S.amax), narrowArea = ar[0] !== null || ar[1] !== null;
+        var city = D.cities.indexOf(S.place), campus = D.campuses.indexOf(S.place), year = S.year ? Number(S.year) : 0;
+        var beds = S.beds === "any" ? -1 : S.beds === "6plus" ? 6 : Number(S.beds), sixPlus = S.beds === "6plus";
+        var want = {};
+        FEATURES.forEach(function (f) { var v = S[f[0]]; want[f[0]] = v === "any" ? null : v === "yes" ? 1 : v === "no" ? 0 : -1; });
+        var byCampus = D.campuses.map(function () { return []; });
+        for (var i = 0; i < D.n; i++) {
+          var p = D.price[i];
+          if (p < pr[0] || p > pr[1]) continue;
+          if (city >= 0 && D.city[i] !== city) continue;
+          if (campus >= 0 && D.campus[i] !== campus) continue;
+          if (year && D.year[i] !== year) continue;
+          if (beds >= 0 && (sixPlus ? D.beds[i] < 6 : D.beds[i] !== beds)) continue;
+          if (narrowArea) {
+            var a = D.area[i];
+            if (a <= 0 || (ar[0] !== null && a < ar[0]) || (ar[1] !== null && a > ar[1])) continue;
+          }
+          var ok = true;
+          for (var k = 0; k < 3 && ok; k++) { var key = FEATURES[k][0]; if (want[key] !== null && D.flag[key][i] !== want[key]) ok = false; }
+          if (ok) byCampus[D.campus[i]].push(i);
+        }
+        return byCampus;
+      }
+      function pick(ids, col) { var out = []; ids.forEach(function (i) { out.push(col[i]); }); return out; }
+
+      // ---------- controls ----------
+      function fillPlace() {
+        var h = '<option value="">All places</option>';
+        h += '<optgroup label="Campus areas">' + D.campuses.map(function (c) { return '<option value="' + esc(c) + '">' + esc(c) + "</option>"; }).join("") + "</optgroup>";
+        h += '<optgroup label="Cities">' + D.cities.map(function (c) { return '<option value="' + esc(c) + '">' + esc(c) + "</option>"; }).join("") + "</optgroup>";
+        $("ex-place").innerHTML = h;
+        $("ex-year").innerHTML = '<option value="">All years</option>' + D.years.map(function (y) { return '<option value="' + y + '">' + y + "</option>"; }).join("");
+        $("ex-beds").innerHTML = BEDS_CHOICES.map(function (b) { return '<option value="' + b[0] + '">' + b[1] + "</option>"; }).join("");
+        $("ex-features").innerHTML = FEATURES.map(function (f) {
+          return '<fieldset><legend>' + f[1] + '</legend><div class="ex-seg">' + FEATURE_CHOICES.map(function (c) {
+            return '<label><input type="radio" name="ex-' + f[0] + '" value="' + c[0] + '"><span>' + c[1] + "</span></label>";
+          }).join("") + "</div></fieldset>";
+        }).join("");
+        $("ex-rmin").max = SL_MAX; $("ex-rmax").max = SL_MAX;
+      }
+      function setNum(id, v) { $(id).value = v === null ? "" : v; }
+      function syncSlider() {
+        var lo = S.amin === null ? 0 : Math.min(S.amin, SL_MAX), hi = S.amax === null ? SL_MAX : Math.min(S.amax, SL_MAX);
+        if (lo > hi) { var t = lo; lo = hi; hi = t; }
+        $("ex-rmin").value = lo; $("ex-rmax").value = hi;
+        $("ex-range").style.setProperty("--lo", lo / SL_MAX); $("ex-range").style.setProperty("--hi", hi / SL_MAX);
+        $("ex-rmin").classList.toggle("is-top", lo > SL_MAX / 2);           // the handle on top is the one that can still move
+        var ar = ordered(S.amin, S.amax), text;
+        if (ar[0] === null && ar[1] === null) text = "Living area: any size";
+        else text = "Living area: <strong>" + (ar[0] === null ? "any size" : num(ar[0]) + " sq ft") + "</strong> to <strong>" + (ar[1] === null ? "no upper limit" : num(ar[1]) + " sq ft") + "</strong>";
+        $("ex-area-readout").innerHTML = text + ". The slider runs from 0 to " + num(SL_MAX) + " sq ft; type a larger number to go beyond it.";
+      }
+      // Put every control in line with S (used when a link is opened and by Reset).
+      function syncControls() {
+        $("ex-place").value = S.place; $("ex-year").value = S.year; $("ex-beds").value = S.beds;
+        setNum("ex-pmin", S.pmin); setNum("ex-pmax", S.pmax); setNum("ex-amin", S.amin); setNum("ex-amax", S.amax);
+        FEATURES.forEach(function (f) {
+          var r = document.querySelector('input[name="ex-' + f[0] + '"][value="' + S[f[0]] + '"]');
+          if (r) r.checked = true;
+        });
+        syncSlider();
+      }
+      function parseInput(id) {
+        var raw = $(id).value.trim();
+        if (raw === "") return null;
+        var v = Number(raw);
+        return isFinite(v) && v >= 0 ? v : null;
+      }
+      function wire() {
+        [["ex-place", "place"], ["ex-year", "year"], ["ex-beds", "beds"]].forEach(function (p) {
+          $(p[0]).addEventListener("change", function () { S[p[1]] = $(p[0]).value; update(); });
+        });
+        [["ex-pmin", "pmin"], ["ex-pmax", "pmax"], ["ex-amin", "amin"], ["ex-amax", "amax"]].forEach(function (p) {
+          $(p[0]).addEventListener("input", function () { S[p[1]] = parseInput(p[0]); if (p[1][0] === "a") syncSlider(); update(); });
+          // When a field is left, put a minimum above the maximum the right way round.
+          $(p[0]).addEventListener("change", function () {
+            var a = p[1][0] === "a" ? ["amin", "amax"] : ["pmin", "pmax"];
+            if (S[a[0]] !== null && S[a[1]] !== null && S[a[0]] > S[a[1]]) {
+              var t = S[a[0]]; S[a[0]] = S[a[1]]; S[a[1]] = t;
+              setNum("ex-" + a[0], S[a[0]]); setNum("ex-" + a[1], S[a[1]]); syncSlider(); update();
+            }
+          });
+        });
+        // The two-handle slider: dragging a handle rewrites the number box, and typing in a box moves the handle.
+        $("ex-rmin").addEventListener("input", function () {
+          var v = Number($("ex-rmin").value), top = S.amax === null ? SL_MAX : S.amax;
+          if (v > top) v = top;
+          S.amin = v <= 0 ? null : v; setNum("ex-amin", S.amin); syncSlider(); update();
+        });
+        $("ex-rmax").addEventListener("input", function () {
+          var v = Number($("ex-rmax").value), bottom = S.amin === null ? 0 : S.amin;
+          if (v < bottom) v = bottom;
+          S.amax = v >= SL_MAX ? null : v; setNum("ex-amax", S.amax); syncSlider(); update();
+        });
+        FEATURES.forEach(function (f) {
+          document.querySelectorAll('input[name="ex-' + f[0] + '"]').forEach(function (r) {
+            r.addEventListener("change", function () { if (r.checked) { S[f[0]] = r.value; update(); } });
+          });
+        });
+        $("ex-map-clear").addEventListener("click", function () { S.map = ""; update(); });
+        $("ex-reset").addEventListener("click", function () { S = freshState(); syncControls(); update(); say(""); });
+        $("ex-copy").addEventListener("click", copyLink);
+        document.addEventListener("themechange", function () { applyTiles(); drawChart(lastRows); });
+      }
+      function say(t) { $("ex-copy-msg").textContent = t; }
+      function copyLink() {
+        writeURL();
+        var link = window.location.href, ok = function () { say("Link copied. Paste it anywhere to open this same view."); };
+        var fallback = function () {
+          var ta = document.createElement("textarea");
+          ta.value = link; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+          document.body.appendChild(ta); ta.select();
+          var done = false;
+          try { done = document.execCommand("copy"); } catch (e) {}
+          document.body.removeChild(ta);
+          if (done) ok(); else say("Could not copy automatically. The address bar already holds this view, so copy it from there.");
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(ok, fallback); else fallback();
+      }
+
+      // ---------- map ----------
+      var map = null, tileLayer = null, tileKind = "", pins = [], tileNoted = false;
+      var ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>';
+      function applyTiles() {
+        if (!map) return;
+        var kind = isDark() ? "dark" : "light";
+        $("ex-map").classList.toggle("ex-map-dark", kind === "dark");
+        if (kind === tileKind) return;
+        if (tileLayer) map.removeLayer(tileLayer);
+        tileLayer = L.tileLayer("https://{s}.basemaps.cartocdn.com/" + (kind === "dark" ? "dark_all" : "light_all") + "/{z}/{x}/{y}{r}.png",
+          { subdomains: "abcd", maxZoom: 19, attribution: ATTR });
+        tileLayer.on("tileerror", function () {
+          if (tileNoted) return;
+          tileNoted = true;
+          $("ex-tile-note").hidden = false;
+        });
+        tileLayer.addTo(map); tileKind = kind;
+      }
+      function initMap() {
+        var box = $("ex-map");
+        if (typeof L === "undefined") { box.innerHTML = '<p class="ex-map-fail">The map could not be loaded. The filters, key numbers and chart still work, and the campus area filter does the same job as the map.</p>'; return; }
+        map = L.map(box, { worldCopyJump: false, zoomSnap: 0.5 });
+        applyTiles();
+        var bounds = [];
+        D.pins.forEach(function (p, k) {
+          var m = L.marker([p.lat, p.lon], {
+            title: p.name, alt: p.name, keyboard: true,
+            icon: L.divIcon({ className: "ex-pin", html: "<span></span>", iconSize: [24, 24], iconAnchor: [12, 12] })
+          }).addTo(map);
+          m.bindTooltip("", { direction: "top", offset: [0, -12] });
+          m.on("click", function () { S.map = p.name; update(); });
+          pins.push(m); bounds.push([p.lat, p.lon]);
+        });
+        map.fitBounds(bounds, { padding: [30, 30] });
+      }
+      function updatePins(byCampus) {
+        pins.forEach(function (m, k) {
+          var ids = byCampus[k], name = D.pins[k].name, med = median(pick(ids, D.price));
+          var line = ids.length ? num(ids.length) + (ids.length === 1 ? " sale" : " sales") + " match, median " + money(med) : "No sales match here";
+          m.setTooltipContent("<strong>" + esc(name) + "</strong><br>" + line);
+          var el = m.getElement();
+          if (!el) return;
+          el.classList.toggle("is-selected", S.map === name);
+          el.classList.toggle("is-empty", !ids.length);
+          el.setAttribute("aria-label", name + ": " + line);
+          el.setAttribute("aria-pressed", S.map === name ? "true" : "false");
+        });
+      }
+
+      // ---------- chart ----------
+      var chart = null, lastRows = [];
+      function axisMoney(n) { return n >= 1e6 ? "$" + +(n / 1e6).toFixed(1) + "M" : n >= 1e3 ? "$" + Math.round(n / 1e3) + "K" : "$" + n; }
+      function drawChart(rows) {
+        lastRows = rows;
+        var box = $("ex-chart-box"), canvas = $("ex-chart");
+        if (chart) { chart.destroy(); chart = null; }
+        if (typeof Chart === "undefined" || typeof ChartDataLabels === "undefined") {
+          $("ex-chart-note").textContent = "The chart library could not be loaded, so the chart is not shown. The key numbers above are still correct.";
+          box.hidden = true; return;
+        }
+        box.hidden = !rows.length;
+        if (!rows.length) return;
+        var cs = getComputedStyle(root), v = function (n) { return cs.getPropertyValue(n).trim(); };
+        var t = { text: v("--text-primary"), sub: v("--text-secondary"), grid: v("--gridline"), bar: v("--series-1") };
+        box.style.height = Math.max(150, rows.length * 38 + 60) + "px";
+        canvas.setAttribute("aria-label", "Bar chart of median sale price by city for the sales that match the filters. " +
+          rows.map(function (r) { return r.city + ": " + money(r.median) + " from " + num(r.sales) + (r.sales === 1 ? " sale" : " sales"); }).join("; ") + ".");
+        chart = new Chart(canvas, {
+          type: "bar",
+          plugins: [ChartDataLabels],
+          data: { labels: rows.map(function (r) { return [r.city, num(r.sales) + (r.sales === 1 ? " sale" : " sales")]; }),
+            datasets: [{ data: rows.map(function (r) { return r.median; }), backgroundColor: t.bar, borderRadius: 3, maxBarThickness: 24 }] },
+          options: {
+            indexAxis: "y", responsive: true, maintainAspectRatio: false, animation: false,
+            scales: {
+              x: { beginAtZero: true, grace: "30%", grid: { color: t.grid }, ticks: { color: t.sub, maxTicksLimit: 5, callback: axisMoney } },
+              y: { grid: { display: false }, ticks: { color: t.text, autoSkip: false, font: { size: 11 } } }
+            },
+            plugins: {
+              legend: { display: false },
+              datalabels: { display: true, anchor: "end", align: "end", clamp: true, color: t.text, font: { size: 11, weight: "600" }, formatter: function (x) { return money(x); } },
+              tooltip: { callbacks: {
+                title: function (items) { return rows[items[0].dataIndex].city; },
+                label: function (item) { var r = rows[item.dataIndex]; return "Median " + money(r.median) + " from " + num(r.sales) + (r.sales === 1 ? " sale" : " sales"); }
+              } }
+            }
+          }
+        });
+      }
+
+      // ---------- one redraw for everything ----------
+      function update() {
+        var byCampus = filtered();
+        var mapIdx = D.campuses.indexOf(S.map);
+        var ids = [];
+        byCampus.forEach(function (list, k) { if (mapIdx < 0 || k === mapIdx) ids = ids.concat(list); });
+        var dom = [];
+        ids.forEach(function (i) { if (D.dom[i] >= 0) dom.push(D.dom[i]); });
+        var med = median(pick(ids, D.price)), medDom = median(dom);
+        $("ex-cards").innerHTML =
+          '<div class="summary-card"><span class="card-value">' + (med === null ? "—" : money(med)) + '</span><span class="card-label">Median sale price</span></div>' +
+          '<div class="summary-card"><span class="card-value">' + num(ids.length) + '</span><span class="card-label">Number of sales</span></div>' +
+          '<div class="summary-card"><span class="card-value">' + (medDom === null ? "—" : daysFmt.format(medDom) + (medDom === 1 ? " day" : " days")) + '</span><span class="card-label">Median days on market</span></div>';
+        $("ex-cards-note").textContent = ids.length
+          ? "Days on market (contract date minus list date) uses the " + num(dom.length) + " of these " + num(ids.length) + " sales that have both dates; a blank date is never counted as zero."
+          : "";
+        $("ex-empty").hidden = ids.length > 0;
+        // price inputs outside the site's price rule are cut back, and the page says so
+        var pn = $("ex-price-note"), typed = [S.pmin, S.pmax].filter(function (x) { return x !== null; });
+        var cut = typed.some(function (x) { return x < PRICE_MIN || x > PRICE_MAX; });
+        pn.hidden = !cut;
+        if (cut) pn.textContent = "Prices are limited to " + money(PRICE_MIN) + " to " + money(PRICE_MAX) + " on this page, so a lowest or highest price outside that range is cut back to it.";
+        // map selection
+        $("ex-map-sel").textContent = mapIdx < 0 ? "No area selected." : "Map selection: " + S.map + " (" + num(byCampus[mapIdx].length) + (byCampus[mapIdx].length === 1 ? " sale" : " sales") + " match your filters).";
+        $("ex-map-clear").disabled = mapIdx < 0;
+        updatePins(byCampus);
+        // chart: median price of each city in the matching sales
+        var groups = {};
+        ids.forEach(function (i) { (groups[D.city[i]] = groups[D.city[i]] || []).push(D.price[i]); });
+        var rows = Object.keys(groups).map(function (k) { return { city: D.cities[k], sales: groups[k].length, median: median(groups[k]) }; })
+          .sort(function (a, b) { return b.median - a.median || (a.city < b.city ? -1 : 1); });
+        $("ex-chart-note").textContent = rows.length ? "Every city with at least one matching sale, from the highest median to the lowest. The number under each name is how many sales the median comes from." : "";
+        drawChart(rows);
+        writeURL();
+      }
+
+      // ---------- Q7-Q10 settings in the address ----------
+      function onQReady() {
+        qDefaults = {};
+        QCTRL.forEach(function (c) { qDefaults[c.key] = qValue(c); });
+        QCTRL.forEach(function (c) {
+          if (!START.has(c.key)) return;
+          var el = $(c.id), want = START.get(c.key);
+          if (el.tagName === "SELECT") {
+            for (var i = 0; i < el.options.length; i++) {
+              if ((c.by === "text" ? el.options[i].text : el.options[i].value) === want) { el.selectedIndex = i; el.dispatchEvent(new Event("change", { bubbles: true })); break; }
+            }
+          } else { el.value = want; el.dispatchEvent(new Event("input", { bubbles: true })); }
+        });
+        QCTRL.forEach(function (c) {
+          $(c.id).addEventListener($(c.id).tagName === "SELECT" ? "change" : "input", writeURL);
+        });
+        writeURL();
+      }
+      if (root.getAttribute("data-interactive-ready")) onQReady(); else document.addEventListener("interactive-ready", onQReady, { once: true });
+
+      fetch(DATA_URL)
+        .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+        .then(function (raw) {
+          D = build(raw);
+          fillPlace();
+          S = readURL(START);
+          syncControls();
+          wire();
+          $("ex-status").hidden = true;
+          $("ex-body").hidden = false;
+          initMap();
+          update();
+          root.setAttribute("data-explore-ready", "true");
+        })
+        .catch(function (err) {
+          $("ex-status").textContent = "The sales could not be loaded (" + err.message + "). Open data/sales_columns.json to check that it exists.";
         });
     })();
   </script>
