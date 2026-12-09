@@ -15,21 +15,13 @@ https://joshs22.github.io/Website-Project-For-BDI475/
 | `index.html` | The site: one page that loads `data/sales_compact.json` once and computes every number and chart (Chart.js) in the browser |
 | `data/college_town_home_sales.csv` | The dataset, version 1.0: 35,442 rows. The scripts read this file. |
 | `data/college_town_home_sales.xlsx`, `.sqlite`, `.duckdb`, `.parquet` | The same data in Excel, SQLite, DuckDB and Parquet formats, with identical values |
-<<<<<<< HEAD
-| `data/site_summary.json`, `city_median_sale_price.json`, `distance_median_sale_price.json`, `university_summary.json` | Four of the five files the site reads. Scripts make them from the CSV. |
-| `data/interactive_sales_rows.json` | The fifth file: one compact row per sale (city, campus, beds, price, days on market, sale year and month, miles to campus), so Q7 to Q10 can recompute in the browser. Made by `scripts/make_interactive_rows.py`. |
-| `docs/data_description_sheet.md` | What every column means, and five problems in the data |
-| `scripts/` | The five scripts that make the JSON files, and a check of Q7 to Q10 against pandas (`check_interactive.py` and `check_interactive.js`) |
-=======
-<<<<<<< HEAD
-| `data/sales_compact.json` | The one file the site reads: every row, only the columns the page needs. Made from the CSV by `scripts/make_sales_compact.py`. |
+| `data/sales_compact.json` | Every row, only the columns Q1 to Q6 need. Made from the CSV by `scripts/make_sales_compact.py`. |
+| `data/sales_columns.json` | Every row, only the columns the Explore section needs (coordinates, bedrooms, living area, garage, basement, fireplace, dates, price), as column arrays. Made by `scripts/make_site_data.py`. |
+| `data/interactive_sales_rows.json` | One compact row per sale, so Q7 to Q10 can recompute in the browser. Made by `scripts/make_interactive_rows.py`. |
+| `data/sales_table.json` | The sales behind the comparison and the sortable table. Made by `scripts/make_sales_table.py`. |
 | `data/site_summary.json`, `city_median_sale_price.json`, `distance_median_sale_price.json`, `university_summary.json` | Earlier summary files. The page no longer reads them. |
-=======
-| `data/site_summary.json`, `city_median_sale_price.json`, `distance_median_sale_price.json`, `university_summary.json`, `sales_table.json` | The five files the site reads. Scripts make them from the CSV. |
->>>>>>> origin/main
 | `docs/data_description_sheet.md` | What every column means, and five problems in the data |
-| `scripts/` | The five scripts that make the JSON files |
->>>>>>> origin/main
+| `scripts/` | The scripts that make the JSON files, and a check of Q7 to Q10 against pandas (`check_interactive.py` and `check_interactive.js`) |
 | `AGENTS.md` | Project instructions for the AI coding agent |
 | `AGENT_LOG.md` | The log of work with the AI coding agent |
 | `.github/workflows/pages.yml` | Publishes the repository's files to GitHub Pages each time main is pushed. Nothing is built. |
@@ -86,17 +78,21 @@ node scripts/check_interactive.js expected.json
 
 The second command needs Node and Playwright with Chromium. It serves the repository itself while it runs. Delete `expected.json` afterwards.
 
+## Explore the data: filters, map and shareable links
+
+The Explore section has its own filters, and they never change Q1 to Q6. It reads `data/sales_columns.json` (made by `scripts/make_site_data.py`) and Leaflet 1.9.4 from a CDN. Map tiles are CARTO Positron in light mode and CARTO Dark Matter in dark mode (data © OpenStreetMap contributors).
+
+- **Scope.** Only sales from $10,000 to $5,000,000, inclusive. A lowest or highest price outside that range is cut back, and the page says so.
+- **Filters.** Campus area or city, year sold (from `sale_date`), bedrooms (1 to 5, or 6 or more), a price range, a living-area range, and garage, basement and fireplace (Any, Yes, No, Unknown). A blank in the data is Unknown, never No, so choosing Yes or No leaves out the unknown homes.
+- **Living area.** A two-handle slider and two number boxes that stay in step both ways. The slider runs from 0 to the 99th percentile of living areas rounded up to the next 500 (computed in the browser); the right end means "no upper limit", and a larger number can be typed. Homes with a blank or 0 living area are left out only when the range is narrowed.
+- **Key numbers.** Median sale price, number of sales and median days on market (contract date minus list date, only where both dates exist). Medians are the average of the two middle values.
+- **Map.** One marker per campus area at the median latitude and longitude of all its sales. Clicking a marker (or pressing Enter on it) filters the key numbers and chart to that area; "Clear map selection" resets it.
+- **Chart.** Median sale price by city for the matching sales.
+- **Links.** Every filter, the map selection and the Q7 to Q10 settings are saved in the address (for example `?year=2025&beds=3&map=University+of+Michigan&q7beds=4`). Only settings that differ from the defaults are written. "Copy link" copies the address, and opening it restores the same view.
+
 ## Rerunning the scripts
 
-<<<<<<< HEAD
-The site reads five JSON files made from the CSV. To remake them, run these from the repository root. The scripts find the files by their own location, so the folder you run them from does not matter.
-=======
-<<<<<<< HEAD
-The site reads `data/sales_compact.json`. To remake it, run this from the repository root (the four older summary scripts below still work but their files are no longer used by the page). The scripts find the files by their own location, so the folder you run them from does not matter.
-=======
-The site reads five JSON files made from the CSV. To remake them, run these from the repository root. The scripts find the files by their own location, so the folder you run them from does not matter.
->>>>>>> origin/main
->>>>>>> origin/main
+The site reads several JSON files made from the CSV. To remake them, run these from the repository root. The scripts find the files by their own location, so the folder you run them from does not matter.
 
 ```bash
 python3 scripts/make_sales_compact.py
@@ -104,33 +100,23 @@ python3 scripts/make_site_summary.py
 python3 scripts/make_city_median_prices.py
 python3 scripts/make_university_summary.py
 python3 scripts/make_distance_median_prices.py
-<<<<<<< HEAD
 python3 scripts/make_interactive_rows.py
-=======
 python3 scripts/make_sales_table.py
 python3 scripts/make_site_data.py
 python3 scripts/answer_key.py
->>>>>>> origin/main
 ```
 
 - `scripts/make_site_summary.py` writes `data/site_summary.json`: the summary cards at the top of the page.
 - `scripts/make_city_median_prices.py` writes `data/city_median_sale_price.json`: the median sale price by city chart.
 - `scripts/make_distance_median_prices.py` writes `data/distance_median_sale_price.json`: the median sale price by distance to campus.
-<<<<<<< HEAD
+- `scripts/make_sales_compact.py` writes `data/sales_compact.json`: the rows and columns Q1 to Q6 use.
 - `scripts/make_interactive_rows.py` writes `data/interactive_sales_rows.json`: the row-level values behind Q7 to Q10.
+- `scripts/make_sales_table.py` writes `data/sales_table.json`: one row per sale from $10,000 to $5,000,000, inclusive, with the columns the comparison and the sortable sales table use.
 - `scripts/make_university_summary.py` writes `data/university_summary.json`: the table of 11 universities and the Champaign, Urbana and Savoy table.
-
-The five `make_` scripts use only Python's standard library. Running them again on the same CSV gives the same files, and the dataset files are never changed.
-=======
-- `scripts/make_sales_table.py` writes `data/sales_table.json`: one row per sale from $10,000 to $5,000,000, inclusive, with the columns the comparison and the sortable sales table use, plus the counts quoted in the Data and methods section.
-- `scripts/make_university_summary.py` writes `data/university_summary.json`: the table of 11 universities and the Champaign, Urbana and Savoy table.
-
-All five use only Python's standard library. Running them again on the same CSV gives the same files, and the dataset files are never changed.
-- `scripts/make_site_data.py` writes `data/sales_compact.json`: all 35,442 rows, 18 columns the browser needs, as column arrays.
+- `scripts/make_site_data.py` writes `data/sales_columns.json`: all 35,442 rows, 18 columns, as column arrays. The Explore section reads it.
 - `scripts/answer_key.py` writes `docs/answer_key.json`: the answers to Q1–Q6 (not read by the site; it is the reference for checking the site).
 
-All six use only Python's standard library. Running them again on the same CSV gives the same files, and the dataset files are never changed.
->>>>>>> origin/main
+All of them use only Python's standard library. Running them again on the same CSV gives the same files, and the dataset files are never changed.
 
 ## Tools we used
 

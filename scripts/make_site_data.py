@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Make data/sales_compact.json from data/college_town_home_sales.csv.
+"""Make data/sales_columns.json from data/college_town_home_sales.csv.
 
 One small file with only the columns the browser needs, for ALL rows (35,442), because
 some questions (Q2, Q3, Q9) use every row, including the impossible prices.
@@ -21,7 +21,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "data" / "college_town_home_sales.csv"
-OUTPUT = ROOT / "data" / "sales_compact.json"
+OUTPUT = ROOT / "data" / "sales_columns.json"
 
 # Output key -> (CSV column, kind)
 COLUMNS = [

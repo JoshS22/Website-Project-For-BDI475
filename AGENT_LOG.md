@@ -42,7 +42,6 @@ Copy this outline for each entry:
   - Checked, not changed: the data description sheet's city table uses sales of $1,000 or more, and the page uses $10,000. Ann Arbor is $571,000 in the sheet and $572,000 on the page. The README now says so.
   - Paths are all relative, and every file name matches its case. The live site could not be reached from the agent's sandbox, so the live URL in the README has not been confirmed in a browser.
 
-<<<<<<< HEAD
 ## 2026-12-08: Interactive sections Q7 to Q10
 
 - **Asked:** The prompt below, in full. (It says "This plan is approved": the plan was described and approved earlier in the session, and that earlier message is not part of this record.)
@@ -64,8 +63,7 @@ Copy this outline for each entry:
   - The first version of the check ran my phone-width test and found a horizontal scroll (the page was 402 px wide in a 360 px window). The cause was the long campus names in the Q10 selector. Fixed by letting the control shrink to the screen.
   - The first run of the check had two failures that were mistakes in the check, not the page: it expected 28,039 sales for the scoped Q8 total, but that number still included the 11 sales over $5,000,000. The correct figure is 28,028. The check was fixed, and the page was not changed.
   - A command that started a separate web server was blocked, so the check now serves the repository itself while it runs.
-=======
-<<<<<<< HEAD
+
 ## 2026-12-08: Rebuild page with Q1-Q6 computed in the browser
 
 - **Asked:** "Read AGENTS.md again. This plan is approved.
@@ -85,7 +83,7 @@ Format numbers like $410,000 and 7.6%.
 Keep the existing distance-to-campus and Illinois sections, but update them to the new $10,000–$5,000,000 rule. When done, compare every Q1–Q6 number on the page with docs/answer_key.json and list any differences, then fix them. Log this prompt in AGENT_LOG.md and open a PR titled "Rebuild page with Q1–Q6 computed in the browser"."
 - **Agent produced:** `scripts/make_sales_compact.py` and `data/sales_compact.json` (neither existed), and a rebuilt `index.html` with Q1-Q6, the distance chart and the Illinois tables, all computed in the browser with one shared pandas-style median and UTC date parsing. README updated.
 - **Checked or changed:** `docs/answer_key.json` does not exist in the repository, so the comparison with it could not be done. Instead every Q1-Q6 and distance number was recomputed independently with pandas: no differences. The agent's first Q2 sentence blamed the largest gap (Charlottesville) on its top $10,000,000 sale; the numbers showed that sale explains only $3,318 of the $180,161 gap, so the text was rewritten to say it is a long tail of sales over $5,000,000, and to name the $81,510,000 Athens sale as the most extreme one. Under the new rule no city changes rank in Q3.
-=======
+
 ## 2026-12-08: Comparison, sortable table, dark mode, responsive layout and methods
 
 - **Asked:** "Read AGENTS.md again. This plan is approved.
@@ -100,6 +98,7 @@ Then test the page in a headless browser at 375px, 768px and 1440px in both them
   A second message, sent while the agent was working, pasted the course's rules for the graded questions (price scope, days on market, the Q6 tax rule, which questions use all rows). It was the answer to the agent's question about what Q2, Q3, Q6 and Q9 meant, because nothing in the repository defined them.
 - **Agent produced:** `scripts/make_sales_table.py` and `data/sales_table.json` (35,371 sales from $10,000 to $5,000,000, with the counts the Methods section quotes). A comparison of two campus areas or cities with a table and a grouped bar chart drawn in SVG. A sortable sales table with 25 rows per page, price, bedroom and campus-area filters, SVG sort icons and `aria-sort`. A light/dark toggle that saves the choice and follows the system setting. A responsive layout. A Data and methods section whose numbers are filled in from the JSON.
 - **Checked or changed:** The comparison figures for Illinois and Michigan matched a separate Python calculation from the CSV. In a headless browser at 375, 768 and 1440 pixels, in both themes: no console errors, no failed requests and no sideways page scroll. The first version's sales table was cut off at 1440 pixels, so the page was widened and the address column allowed to wrap. Things that needed attention: the request referred to Q2, Q3, Q6 and Q9 and to a map and filters that did not exist, so the agent asked rather than inventing a tax rule. The page has no map, so there are no map tiles to check.
+
 ## 2026-12-08: Compact site data and Q1–Q6 answer key
 
 - **Asked:** "Read AGENTS.md and docs/data_description_sheet.md again. The plan below is approved, so you don't need to wait for my approval on it.
@@ -124,5 +123,20 @@ Cross-check Q1 and Q5 with SQL on the SQLite file.
 Show me the answer key in a table, update scripts/README.md, add an AGENT_LOG.md entry with this exact prompt, and open a pull request titled "Add compact site data and Q1–Q6 answer key"."
 - **Agent produced:** `scripts/make_site_data.py` (writes `data/sales_compact.json`: 35,442 rows, column arrays, 4.0 MB, about 1 MB compressed) and `scripts/answer_key.py` (writes `docs/answer_key.json`). Updated `scripts/README.md` and the main README's rerun list.
 - **Checked or changed:** Both scripts give identical output on a second run. The compact file's blank counts match the data description sheet (for example 6,180 blank list dates, 6 blank sale dates). Q1 and Q5 medians were recomputed in SQL on the SQLite file and match for all 18 cities and 11 campus areas. Note: the old pages still use the "$10,000 or more" rule; they were not changed in this step, so they do not yet use the $5,000,000 upper limit.
->>>>>>> origin/main
->>>>>>> origin/main
+
+## 2026-12-09: Filters, map, range slider, feature filter and shareable links
+
+- **Asked:** "Read AGENTS.md again. This plan is approved.
+
+Add an "Explore the data" section with filters. The filters change the Explore section, but never Q1–Q6.
+1. Filters for campus area or city, year, number of bedrooms, and price range (min/max number inputs). Key-number cards (median sale price, number of sales, median days on market) that update automatically.
+2. A Leaflet map (from a CDN) with one marker per campus area, placed at the median latitude/longitude of its sales. Clicking a marker filters the Explore charts and key numbers to that area. A "Clear map selection" button resets it. Use map tiles with a dark version for dark mode.
+3. A living-area (sq ft) range filter with a two-handle draggable slider AND min/max number inputs that stay in sync both ways.
+4. Garage, basement, and fireplace filters, each with Any / Yes / No / Unknown. Blank means Unknown, never No.
+5. Save every filter, the map selection, and the Q7–Q10 settings in the URL query string, so opening a copied link restores the same view. Add a "Copy link" button.
+6. At least one Explore chart (for example a median price by city bar chart that follows the filters).
+
+Log this prompt and open a PR titled "Add filters, map, range slider, feature filter and shareable links"."
+- **Agent produced:** The Explore section in `index.html` (filters, three key-number cards, Leaflet map with light and dark tiles, two-handle slider synced with number boxes, Any/Yes/No/Unknown feature filters, a median-price-by-city chart, "Copy link", "Reset filters"), a short paragraph in Data and methods, and a README section. One event (`interactive-ready`) was added to the Q7-Q10 code so their settings can be restored from a link.
+- **Repair needed first:** `main` could not run. PRs #8 and #9 had been merged with unresolved merge-conflict markers left in `index.html`, `data/sales_compact.json`, `README.md` and `AGENT_LOG.md` (the JSON file was not even valid JSON). Nothing was removed: both sides' work was kept. `data/sales_compact.json` is back to the layout `make_sales_compact.py` writes (what Q1-Q6 read). `scripts/make_site_data.py` also wrote that file name in a different layout, so it now writes `data/sales_columns.json`, which Explore reads. The Q7-Q10 accent colour was renamed `--ix-accent`, because it had been overriding the Q1-Q6 accent colour. The Q1-Q6, comparison, sortable table, Q7-Q10 and methods sections are all on the page together again.
+- **Checked or changed:** In a headless browser, the key numbers for five filter combinations (campus + year + bedrooms; city + living area + garage; basement Unknown + fireplace No; basement No) match an independent Python calculation from the CSV. Unknown is never counted as No. The slider and number boxes stay in sync (keyboard and real mouse drag). A copied link opened in a new tab restores every filter, the map selection and all Q7-Q10 settings; invalid values in a link are ignored. Q1-Q6 answer text is identical before and after changing Explore filters. No console errors, no sideways scroll at 375, 768 and 1440 px in both themes, and dark mode switches to dark tiles. The sandbox cannot reach the CDNs or the tile server, so the checks used local copies of the same library versions and a stand-in tile image: real map tiles were not seen.
