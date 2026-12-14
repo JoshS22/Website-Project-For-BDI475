@@ -160,3 +160,24 @@ Use one spacing scale everywhere, put each Q section in its own card with the sa
 - **Asked:** "can you add little dots of where all the houses could be in their given cities just as a fun visual addition to the map mainly to for the user to visualise the amount of house in each city"
 - **Agent produced:** One small dot per sale on the Explore map, at that sale's own latitude and longitude from the data (no positions were made up or estimated). The dots follow the Explore filters, use the muted color in both themes, and can be switched off with a "Show a dot for every sale" checkbox under the map. A one-line explanation sits above the map and in Data and methods; the README has a short entry. Only `index.html`, `README.md` and this log changed.
 - **Checked or changed:** In a headless browser the dot layer draws for Gainesville and Davis (clusters match the cities' shapes), disappears when the box is unchecked, switches color with the theme and gives no script errors. Where the prompt did not say: dots are the sales in the data, not every house that exists in a city, so the text calls them sales. At the first whole-country view the dots of each campus area sit under its marker, so they only become visible after zooming or choosing a city. The sandbox cannot reach the CDNs or the map tiles, so the check used local copies of the same library versions and no map background was seen.
+
+## 2026-12-14: Insights section (P1 and P2)
+
+- **Asked:** The prompt below, in full.
+
+> Read AGENTS.md again. This plan is approved.
+>
+> Add a section titled "Insights" with two answers of 150–300 words each.
+>
+> P1 (Data quality): Use problem 3, "Some prices are impossible." Compute and show, with real numbers: the overall median and mean before and after the $10,000–$5,000,000 rule, how each city's mean changes, and the Q3 rank changes (Athens, GA drops from 9th to 11th). Include a before/after table and one chart. Every number must match what the site shows elsewhere.
+>
+> P2 (Working with a coding agent): Write in first person, using only my notes below. Don't invent experiences.
+> My notes: [WRITE YOUR OWN NOTES HERE. Examples from this project you could use: the Pittsboro median showed $876,985.5 until rounding was fixed; the phone axis labels crowded into "$400k$600k"; the old site used only "$10,000 or more" and had to be updated to the $5M cap; Copilot fixed the Pages duplicate-artifact error; how fast building the map or URL sharing was compared with a Jupyter notebook; and which method you prefer and why.]
+>
+> Log this prompt and open a PR titled "Add Insights section".
+
+- **Agent produced:** An "Insights" section in `index.html`, computed in the browser from the same rows as Q1 to Q6 (no new script or data file). P1 is 216 words, an overall before/after table (sales, median, mean), a table of all 18 cities (mean before, mean after, change, rank by mean before and after, changed rows highlighted) and a bar chart of the change in each city's mean. The text is built from the numbers, so it cannot drift from them. P2 is 228 words. An "Insights" link in the nav and a README entry.
+- **Checked or changed:** Overall median is $410,000 before and after; the mean goes from $509,380 to $500,972 (35,442 rows to 35,371). Nine cities have a sale outside the range and nine do not change. Every city mean and rank in the table matches `docs/answer_key.json` Q3, and every all-rows mean matches the Q2 section; the overall figures match a separate calculation from the CSV. Two things in the prompt did not line up, and I did not change either:
+  - **Athens 9th to 11th is a rank by mean, not by median.** The site's Q3 ranks by median, and by median no city changes rank. So P1 reports both: by mean, Athens drops from #9 to #11, Madison moves up from #10 to #9 and State College from #11 to #10 (three cities, not one); by median, none.
+  - **The notes for P2 were still the template text.** Only the example items that this repository's own record supports were used (the Pittsboro $876,985.5 rounding fix, the move from "$10,000 or more" to the $5M cap, and the way of working in AGENTS.md). The phone axis labels, the Pages duplicate-artifact error, the speed comparison with a Jupyter notebook and the preferred method are not recorded anywhere in the repository, so they are left out rather than invented. P2 can be extended once real notes are supplied.
+  - Checked in headless Chromium at 375, 768 and 1440 px in light and dark: no script errors and no sideways scroll. The sandbox cannot reach the chart CDNs, fonts or map tiles, so local copies of the same library versions were used and the real fonts were not seen. A first look at 375 px showed a minus sign wrapping away from its number, which is now fixed.

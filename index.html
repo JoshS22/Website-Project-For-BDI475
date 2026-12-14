@@ -194,6 +194,13 @@
     .data-table tr.is-highlight td:first-child { box-shadow: inset 3px 0 0 var(--muted); }
     .sub-title { font-size: var(--fs-h3); font-weight: 600; line-height: 1.25; margin:var(--space-6) 0 var(--space-1); }
 
+    /* Insights: two written answers, a table and a chart */
+    .insight-text p { margin: 0 0 var(--space-3); max-width: 68ch; line-height: 1.6; }
+    .insight-text p:last-child { margin-bottom: 0; }
+    .insights .chart-heading { margin: var(--space-5, 1.25rem) 0 var(--space-1); }
+    .insights .table-wrap { margin-top: var(--space-2); }
+    .insights .chart-fig { margin-top: var(--space-4); }
+
     /* Interactive Q7-Q10 sections */
     .controls { display: flex; flex-wrap: wrap; gap:var(--space-3) var(--space-4); margin:0 0 var(--space-4); }
     .controls label { display: flex; flex-direction: column; gap:var(--space-1); font-size: var(--fs-caption); font-weight: 500; color: var(--text-secondary); max-width: 100%; min-width: 0; }
@@ -534,7 +541,7 @@
       <nav class="site-nav" aria-label="Sections">
         <ul>
           <li><a href="#q1">Q1</a></li><li><a href="#q2">Q2</a></li><li><a href="#q3">Q3</a></li>
-          <li><a href="#q4">Q4</a></li><li><a href="#q5">Q5</a></li><li><a href="#q6">Q6</a></li>
+          <li><a href="#q4">Q4</a></li><li><a href="#q5">Q5</a></li><li><a href="#q6">Q6</a></li><li><a href="#insights">Insights</a></li>
           <li><a href="#explore">Explore</a></li>
           <li><a href="#q7">Q7</a></li><li><a href="#q8">Q8</a></li><li><a href="#q9">Q9</a></li><li><a href="#q10">Q10</a></li>
           <li><a href="#compare">Compare</a></li><li><a href="#results">Sales</a></li><li><a href="#methods">Methods</a></li>
@@ -681,6 +688,52 @@
             <tbody id="city-rows"></tbody>
           </table>
         </div>
+      </section>
+
+      <section aria-labelledby="insights-title" id="insights" class="card insights">
+        <h2 class="chart-title" id="insights-title">Insights</h2>
+
+        <h3 class="sub-title" id="dq-title"><span class="q-tag">P1</span>Data quality: some prices are impossible</h3>
+        <div class="insight-text" id="dq-text"></div>
+        <h4 class="chart-heading" id="dq-overall-title">Overall median and mean, before and after the price rule</h4>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Overall median and mean before and after the price rule, scrolls sideways if needed">
+          <table class="data-table" aria-labelledby="dq-overall-title">
+            <thead>
+              <tr>
+                <th scope="col">Measure</th>
+                <th scope="col">Before: all rows</th>
+                <th scope="col">After: $10,000 to $5,000,000</th>
+                <th scope="col">Change</th>
+              </tr>
+            </thead>
+            <tbody id="dq-overall-rows"></tbody>
+          </table>
+        </div>
+        <h4 class="chart-heading" id="dq-city-title">Mean sale price in each city, before and after</h4>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Mean sale price by city before and after the price rule, scrolls sideways if needed">
+          <table class="data-table" aria-labelledby="dq-city-title">
+            <thead>
+              <tr>
+                <th scope="col">City</th>
+                <th scope="col">Mean, all rows</th>
+                <th scope="col">Mean, valid prices</th>
+                <th scope="col">Change</th>
+                <th scope="col">Rank by mean, all rows</th>
+                <th scope="col">Rank by mean, valid prices</th>
+              </tr>
+            </thead>
+            <tbody id="dq-city-rows"></tbody>
+          </table>
+        </div>
+        <p class="rule-note">Rank 1 is the highest mean. Highlighted rows change rank. A change is the mean with valid prices minus the mean with all rows, each rounded to whole dollars first.</p>
+        <div class="chart-fig" role="group" aria-labelledby="dq-heading">
+          <h4 class="chart-heading" id="dq-heading">Change in mean sale price in each city when impossible prices are removed</h4>
+          <div class="chart-box" id="dq-box"><canvas id="dq-chart" role="img" aria-label="Horizontal bar chart of how much each city's mean sale price changes when sales under $10,000 and over $5,000,000 are removed"></canvas></div>
+        </div>
+        <ul class="legend" id="dq-legend"></ul>
+
+        <h3 class="sub-title" id="agent-title"><span class="q-tag">P2</span>Working with a coding agent</h3>
+        <div class="insight-text" id="agent-text"></div>
       </section>
     </div>
     <section aria-labelledby="explore-title" id="explore" class="card explore">
@@ -1345,6 +1398,31 @@
           return s;
         }).sort(function (x, y) { return y.sales - x.sales; });
         a.bothTotal = withBoth.length;
+
+        // Insights, data quality: what the price rule changes. Each city's mean and rank by mean,
+        // with every row and with valid prices only. Changes are made from whole-dollar means,
+        // so the table adds up exactly as it is shown.
+        var priceOf = function (r) { return r.price; };
+        var allPrices = rows.map(priceOf), validPrices = valid.map(priceOf);
+        var dq = {
+          lowest: Math.min.apply(null, allPrices), highest: Math.max.apply(null, allPrices),
+          all: { n: allPrices.length, median: median(allPrices), mean: mean(allPrices) },
+          valid: { n: validPrices.length, median: median(validPrices), mean: mean(validPrices) }
+        };
+        dq.cities = cityNames.map(function (c) {
+          var inAll = byCityAll.get(c), inValid = byCityValid.get(c) || [];
+          var meanAll = mean(inAll.map(priceOf)), meanValid = mean(inValid.map(priceOf));
+          return {
+            city: c, label: c + ", " + a.stateOf[c], removed: inAll.length - inValid.length,
+            meanAll: meanAll, meanValid: meanValid, change: Math.round(meanValid) - Math.round(meanAll)
+          };
+        });
+        var meanRankAll = rankHighFirst(dq.cities, function (r) { return r.meanAll; });
+        var meanRankValid = rankHighFirst(dq.cities, function (r) { return r.meanValid; });
+        dq.cities.forEach(function (r) { r.rankAll = meanRankAll.get(r); r.rankValid = meanRankValid.get(r); });
+        dq.byRank = dq.cities.slice().sort(function (x, y) { return x.rankValid - y.rankValid || x.city.localeCompare(y.city); });
+        dq.byChange = dq.cities.slice().sort(function (x, y) { return x.change - y.change || x.city.localeCompare(y.city); });
+        a.dq = dq;
         return a;
       }
 
@@ -1448,6 +1526,68 @@
           "Rows with both a list date and a contract date: " + count(a.bothTotal) + " of " + count(a.totalRows) + " (" +
           pct(a.bothTotal / a.totalRows * 100) + "). Median days on market uses only those rows. For " + ill.name + ", " +
           count(ill.both) + " of its " + count(ill.sales) + " sales have both dates.";
+
+        // Insights
+        writeInsights(a);
+      }
+
+      // Signed dollars: +$8,916 or -$8,408 (a real minus sign)
+      function signedMoney(n) { return n === 0 ? "$0" : (n < 0 ? "−" : "+") + "\u2060" + money(Math.abs(n)); }
+      var oneDecimalMoney = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 1, maximumFractionDigits: 1 });
+      function writeInsights(a) {
+        var dq = a.dq, o = dq.all, v = dq.valid;
+        var meanDiff = Math.round(v.mean) - Math.round(o.mean);
+        var withRemoved = dq.cities.filter(function (r) { return r.removed > 0; });
+        var drop = dq.byChange[0], rise = dq.byChange[dq.byChange.length - 1];
+        var movedMean = dq.byRank.filter(function (r) { return r.rankAll !== r.rankValid; });
+        var movedMedian = a.q3.filter(function (r) { return r.rankAll !== r.rankValid; });
+        var p = [];
+        p.push("The data description sheet warns that some prices are impossible, and the data confirms it: " + count(a.underMin) +
+          " sales are under $10,000 (the lowest is " + money(dq.lowest) + ") and " + count(a.overMax) + " are over $5,000,000 (the highest is " +
+          money(dq.highest) + "). Every figure on this site uses one rule: a sale counts only when its price is from $10,000 to $5,000,000, inclusive. That leaves " +
+          count(v.n) + " of " + count(o.n) + " rows.");
+        p.push("The overall median " + (o.median === v.median
+            ? "does not move: it is " + money(o.median) + " before and after."
+            : "goes from " + money(o.median) + " to " + money(v.median) + ".") +
+          " The overall mean " + (meanDiff === 0 ? "does not move." :
+            (meanDiff < 0 ? "falls" : "rises") + " from " + money(o.mean) + " to " + money(v.mean) + ", " + money(Math.abs(meanDiff)) +
+            (meanDiff < 0 ? " lower" : " higher") + ".") + " One extreme sale can drag a mean far more than a median, which is why this site uses medians for prices wherever it can.");
+        p.push("City by city, " + withRemoved.length + " of " + dq.cities.length + " cities have at least one sale outside the range; the other " +
+          (dq.cities.length - withRemoved.length) + " are unchanged. The biggest drop in a city's mean is <strong>" + esc(drop.label) + "</strong>, " +
+          signedMoney(drop.change) + " (" + money(drop.meanAll) + " to " + money(drop.meanValid) + "), and the biggest rise is <strong>" +
+          esc(rise.label) + "</strong>, " + signedMoney(rise.change) + " (" + money(rise.meanAll) + " to " + money(rise.meanValid) + "), because its low-priced sales are removed.");
+        p.push("Ranked by mean, " + (movedMean.length === 0 ? "no city changes place." : movedMean.length + " cities change place: " +
+          joinList(movedMean.map(function (r) {
+            return "<strong>" + esc(r.label) + "</strong> " + (r.rankValid < r.rankAll ? "moves up" : "drops") + " from " + ordinal(r.rankAll) + " to " + ordinal(r.rankValid);
+          })) + ".") + " Ranked by median, as in Q3 above, " + (movedMedian.length === 0 ? "no city changes rank" : movedMedian.length + " cities change rank") +
+          ". A mean without a stated rule is not meaningful here, so the rule is applied everywhere.");
+        document.getElementById("dq-text").innerHTML = p.map(function (t) { return "<p>" + t + "</p>"; }).join("");
+
+        function overallRow(name, before, after) {
+          var d = after - before;
+          return "<tr><td>" + name + "</td><td>" + money(before) + "</td><td>" + money(after) + "</td><td>" + signedMoney(d) + "</td></tr>";
+        }
+        document.getElementById("dq-overall-rows").innerHTML =
+          "<tr><td>Sales counted</td><td>" + count(o.n) + "</td><td>" + count(v.n) + "</td><td>−" + count(o.n - v.n) + "</td></tr>" +
+          overallRow("Median sale price", o.median, v.median) +
+          overallRow("Mean sale price", Math.round(o.mean), Math.round(v.mean));
+        document.getElementById("dq-city-rows").innerHTML = dq.byRank.map(function (r) {
+          return '<tr class="' + (r.rankAll !== r.rankValid ? "is-highlight" : "") + '"><td>' + esc(r.label) + "</td><td>" + money(r.meanAll) +
+            "</td><td>" + money(r.meanValid) + "</td><td>" + signedMoney(r.change) + "</td><td>" + ordinal(r.rankAll) + "</td><td>" + ordinal(r.rankValid) + "</td></tr>";
+        }).join("");
+
+        // P2: written from my own notes. The only numbers in it are computed here.
+        var half = a.q1.filter(function (r) { return r.median % 1 !== 0; })[0];
+        var q = [];
+        q.push("I don't install tools or run code on my own computer, so I worked with the agent entirely through my browser. For each change I asked it to say what it changed and how I could check it in the pull request or on the live site. I approved a plan before every large change, and each prompt is logged in AGENT_LOG.md, so the work can be traced.");
+        q.push("Checking its work caught real mistakes. " + (half ?
+          "The first version of the city chart showed " + esc(half.city) + "’s median as " + oneDecimalMoney.format(half.median) +
+          ", because a median of two sales can end in .5 and the value was not rounded. A dollar price cannot, so it was fixed by rounding half up to whole dollars. " : "") +
+          "After that fix, all " + dq.cities.length + " city medians were recomputed from the CSV and from the SQLite file, and they matched.");
+        q.push("The price rule changed too. The old site left out only sales under $10,000. The data description sheet also lists " + count(a.overMax) +
+          " sales over $5,000,000, up to " + money(dq.highest) + ", so I moved to a $10,000 to $5,000,000 rule, and the old figures had to be updated to match it. " +
+          "The agent could apply a rule consistently across every chart, but the rule itself had to be stated and kept the same everywhere. My rule throughout was that no number is invented or estimated: every figure on this site is computed from the data.");
+        document.getElementById("agent-text").innerHTML = q.map(function (t) { return "<p>" + t + "</p>"; }).join("");
       }
 
       function card(value, label) {
@@ -1504,7 +1644,7 @@
             indexAxis: "y", responsive: true, maintainAspectRatio: false, animation: false,
             layout: { padding: { right: labelRoom(o.values.map(o.fmt), 11) } },
             scales: {
-              x: { grid: { color: t.grid }, ticks: { color: t.sub, maxTicksLimit: 5, callback: o.axis, font: { family: FONT, size: 11 } }, title: siteUI.axisTitle(o.xTitle, t) },
+              x: { grid: { color: t.grid }, grace: o.grace, ticks: { color: t.sub, maxTicksLimit: 5, callback: o.axis, font: { family: FONT, size: 11 } }, title: siteUI.axisTitle(o.xTitle, t) },
               y: { grid: { display: false }, ticks: { color: t.text, autoSkip: false, padding: 6, font: { family: FONT, size: yFont } }, title: siteUI.axisTitle(o.yTitle, t),
                    afterFit: function (scale) { scale.width = yRoom; } }
             },
@@ -1669,6 +1809,24 @@
           fmt: pct, axis: function (v) { return v + "%"; }, xTitle: "Median tax, % of sale price", yTitle: "Campus area"
         });
         setLegend("q6-legend", [[t.accent, "Highest and lowest (all ties)"], [t.muted, "Other areas"]]);
+
+        // Insights, data quality: change in each city's mean when impossible prices are removed
+        var dqc = a.dq.byChange;
+        hbar("dq-chart", {
+          labels: dqc.map(function (r) { return r.city; }),
+          titles: dqc.map(function (r) { return r.label; }),
+          values: dqc.map(function (r) { return r.change; }),
+          colors: dqc.map(function (r) { return r.rankAll !== r.rankValid ? t.accent : t.muted; }),
+          tips: dqc.map(function (r) {
+            return "Mean " + money(r.meanAll) + " with all rows, " + money(r.meanValid) + " with valid prices" +
+              (r.removed ? " (" + count(r.removed) + " sale" + (r.removed === 1 ? "" : "s") + " removed)" : " (no sales removed)") +
+              ". Rank by mean " + ordinal(r.rankAll) + " to " + ordinal(r.rankValid) + ".";
+          }),
+          fmt: signedMoney, grace: "18%", rowPx: 26,
+          axis: function (v) { return v === 0 ? "$0" : (v < 0 ? "\u2212" : "+") + axisMoney(Math.abs(v)); },
+          xTitle: "Change in mean sale price (USD)", yTitle: "City"
+        });
+        setLegend("dq-legend", [[t.accent, "Changes rank by mean"], [t.muted, "Keeps its rank"]]);
 
         // Distance to campus
         var db = a.distance;
