@@ -4,9 +4,26 @@ A dated entry for each time I worked with the AI coding agent, newest at the bot
 
 ## 2026-11-19: Median sale price by city chart
 
-- **Asked:** The exact prompt was not saved. It was typed in the first session, before this log was kept, and it is not reconstructed here. What it asked for is recorded in the description of the first pull request: a script that computes each city's median sale price (sales of $10,000 or more) and a horizontal bar chart on the page.
+- **Asked:** "Read AGENTS.md and docs/data_description_sheet.md. Then add a horizontal bar chart of the median sale price for each city above the table on index.html. Keep the table and the $10,000 rule as they are"
+  (This entry used to say the prompt was not saved. It was recovered on 2026-12-14 from the session's transcript, and is quoted exactly. The follow-up that asked for the script and the data file is not in the transcript's first page and is not reproduced; the first pull request's description records it.)
 - **Agent produced:** `scripts/make_city_median_prices.py`, which writes `data/city_median_sale_price.json`, and the first bar chart on the page: one bar per city, sorted by median, with a rule line saying sales under $10,000 are left out.
 - **Checked or changed:** The first version wrote each median without rounding, so Pittsboro, NC showed **$876,985.5**. A median of two sales can end in .5, and a dollar figure cannot. It was fixed by rounding half up to whole dollars (commit `5851cbc`), so the JSON now shows `876986`. In the final check, all 18 city medians were recomputed from the CSV and from the SQLite file, and they matched.
+
+## 2026-11-19: Summary cards and page title
+
+- **Asked:** Three prompts in the same session, quoted exactly.
+  1. "Read AGENTS.md and docs/data_description_sheet.md first. Do not change any files yet. Summarize the dataset in a few sentences, list the five "things that will bite you" warnings, and propose a plan for a simple one-page site built from data/college_town_home_sales.csv. The site should have: (1) a header and short intro, (2) key summary numbers, (3) the existing median sale price by city chart, and (4) a short section on Champaign, Urbana and Savoy. Wait for my approval before making changes."
+  2. "Approved. Do step 1 now: replace the placeholder content in index.html. Change the page title and heading from "This site is under construction" to "College-Town Home Sales" and remove the under-construction text. Write a script in scripts/ that reads data/college_town_home_sales.csv (zipcode, county_fips and parcel_number as text) and saves data/site_summary.json with: total sales, number of cities, number of states, number of universities, and the overall median sale price. Use the same rule as the existing chart: leave out sales under $10,000, and state that rule on the page. Show these numbers as summary cards above the city chart. Also round every price on the site to whole dollars (one median currently shows as $876,985.5), and update scripts/make_city_median_prices.py so the JSON stores whole dollars too. Do not edit the five dataset files. Add a README note on how to rerun the scripts. When you're done, tell me what changed and how to check it in the pull request."
+  3. "can you open a pull request for all these changes so I can review and merge them."
+  (Earlier in the same session, the user also typed "i have now given you access to JoshS22/Website-Project-For-BDI475 please complete the task now" and "do not edit the website, I am asking a question about the data set. Can you give me an in-depth explanation of what the data set is and what it shows". Neither changed any file.)
+- **Agent produced:** Commit `5851cbc`: `scripts/make_site_summary.py` and `data/site_summary.json`, the new page title and heading, the summary cards, the whole-dollar rounding in `scripts/make_city_median_prices.py` (the $876,985.5 fix recorded above) and a README note on rerunning the scripts.
+- **Checked or changed:** The session's transcript does not record the checks that were run, so none are claimed here. The summary figures were rechecked against the CSV in the "Final check, README and log" entry below.
+
+## 2026-11-19: Pages duplicate-artifact error (GitHub Copilot)
+
+- **Asked:** Not recorded. This was done by GitHub Copilot's coding agent, not in a Claude Code session, and the instruction given to it is not stored in the repository or in any transcript available here. What the repository has is the pull request description: [pull request #3](https://github.com/JoshS22/Website-Project-For-BDI475/pull/3), "Fix duplicate Pages artifacts during workflow retries".
+- **Agent produced:** Commit `04bdedb` changes `.github/workflows/pages.yml` (3 lines). The upload step names its artifact `github-pages-attempt-${{ github.run_attempt }}`, and the publish step passes the same `artifact_name`. A retried run had left several `github-pages` artifacts from the same run, and `deploy-pages` failed with a duplicate-artifact error.
+- **Checked or changed:** The pull request was merged two minutes after it was opened, on 2026-11-19. Nothing else about how it was checked is recorded.
 
 ## 2026-11-19: University of Illinois area section
 
@@ -155,11 +172,38 @@ Use one spacing scale everywhere, put each Q section in its own card with the sa
 - **Agent produced:** A title above every chart and a title on every axis (Q1 to Q10, distance, Explore); the compare chart gets a legend that names its two bars. One tooltip style: the canvas charts and the new HTML tooltip (Q7 to Q10 and the compare chart, which used the browser's plain `title` tooltips) share the page's font and the `--bg`, `--text`, `--text-secondary` and `--border` colors, so they follow light and dark. Value labels now have their own room at the end of the bars; vertical axes get an explicit width; Q3's column headings no longer rotate. On narrow screens Q7 and Q8 stack each city's name over its bar, and Q9 shows one-letter month names. "Wisconsin-Madison" is now "UW-Madison" on axes and in the compare table. One loading box (spinner), one error box (message and a Reload button), one "No sales match" box (icon, title, hint) for Explore, Q7 to Q10 and the sales table, and a no-JavaScript message. Wording: Minimum/Maximum everywhere (was Lowest/Highest and Smallest/Largest), "$400k" (was "$400K" in Explore), "days" and "miles" written out on axes and labels, "Browse individual sales" (was "Sales, sortable"). A favicon (`favicon.svg`, plus `apple-touch-icon.png` for iPhones) and a page description. Template text removed: the AGENT_LOG outline and its "[Paste the exact prompt…]" entry (the original prompt was never saved, and the entry now says so), the "made with Claude Code on December 8, 2026" line on the page, and the template intro in `scripts/README.md`. No data, script output or number changed.
 - **Checked or changed:** Screenshots of every section at 375, 768 and 1440 px in light and dark, before and after. Rough spots found in the first set and fixed: Q1 value labels cut off at 375 px; Q3 column headings rotated and crowded; Q7 bars squeezed to a sliver with overlapping axis numbers at 375 px; Q9 November and December running off the card with colliding month names; Q10 campus name cut off in its menu (now an ellipsis). My own first fix also had a flaw: "Wisconsin-Madison" was cut off on Q4 and axis titles crowded the labels, because Chart.js caps the width of a vertical axis; the charts now set that width themselves. No sideways scroll and no script errors at any of the three widths. Hover tests read the tooltip's font and colors in both themes. `scripts/check_interactive.js` now reads the tooltip from `data-tip` and waits for the charts to finish resizing before its 360 px check; the Q7 to Q10 results still match pandas (41 of 42 checks pass; the other counts blocked font and map requests as console errors, because the sandbox cannot reach those hosts). The sandbox also cannot reach the chart CDNs, Google Fonts or the map tiles, so the check used local copies of the same library versions and a stand-in tile image; the real Fraunces and Inter fonts and real map tiles were not seen.
 
+## 2026-12-09: Switch map tiles to OpenStreetMap
+
+- **Asked:** Three prompts in one session, quoted exactly.
+  1. "does the source you used for the interactive map use an api, where the map should be there is just a bunch of text stating "API KEY REQUIRED" and then below it in sub text "carto.com/basemaps/aipkey? If so does this API key cost money?"
+  2. "is there an alternative source we could use that is completely free"
+  3. "can you add Openstreetmap to the website instead of the  Carto API"
+- **Agent produced:** Commit `fb522b0` (`index.html`, `README.md`). The map now uses the free standard OpenStreetMap tiles (`tile.openstreetmap.org`, no key) instead of CARTO's. Dark mode darkens the same tiles with a CSS filter in place of a second tile set, and the attribution drops the CARTO line.
+- **Checked or changed:** The agent tried to reach the CARTO tile server from its sandbox and was refused, so it could not see the tiles. Whether the real tiles load was not checked in that session; the first two prompts were questions, and the third was the change.
+
+## 2026-12-09: Zoom the map to the selected place
+
+- **Asked:** "Make the map automatically zoom in on a city when a user selects it and then zoom back out when they clear their selection."
+- **Agent produced:** Commit `bc6e37b` (`index.html`, 23 lines). Choosing a city or campus area, or clicking a map marker, zooms the map to that place (the marker click wins over the menu); clearing the selection zooms back out to all the campus areas.
+- **Checked or changed:** Not recorded in the session's transcript beyond the commit.
+
 ## 2026-12-09: Sale dots on the Explore map
 
 - **Asked:** "can you add little dots of where all the houses could be in their given cities just as a fun visual addition to the map mainly to for the user to visualise the amount of house in each city"
 - **Agent produced:** One small dot per sale on the Explore map, at that sale's own latitude and longitude from the data (no positions were made up or estimated). The dots follow the Explore filters, use the muted color in both themes, and can be switched off with a "Show a dot for every sale" checkbox under the map. A one-line explanation sits above the map and in Data and methods; the README has a short entry. Only `index.html`, `README.md` and this log changed.
 - **Checked or changed:** In a headless browser the dot layer draws for Gainesville and Davis (clusters match the cities' shapes), disappears when the box is unchecked, switches color with the theme and gives no script errors. Where the prompt did not say: dots are the sales in the data, not every house that exists in a city, so the text calls them sales. At the first whole-country view the dots of each campus area sit under its marker, so they only become visible after zooming or choosing a city. The sandbox cannot reach the CDNs or the map tiles, so the check used local copies of the same library versions and no map background was seen.
+
+## 2026-12-09: Bright cyan map dots and a key
+
+- **Asked:** "can you make the  dots that represent the houses a bright cyan color and add a small key in the bottom left corner of the map."
+- **Agent produced:** Commit `d910f3e` (`index.html`). The sale dots are bright cyan (`#00e5ff`) with a thin dark outline, and a small key in the map's bottom left corner reads "One home sale" next to a cyan dot.
+- **Checked or changed:** Not recorded in the session's transcript beyond the commit.
+
+## 2026-12-09: Deep orange map dots in light mode
+
+- **Asked:** "Can you change the dots color on the map and the color on they key to a deep orange when the website in light mod. keep the colors the same cyan color when its in dark mode"
+- **Agent produced:** Commit `34d1d8f` (`index.html`). In light mode the dots and the key's dot are deep orange (`#e65100`); in dark mode they stay cyan. The dots redraw when the theme changes.
+- **Checked or changed:** Not recorded in the session's transcript beyond the commit.
 
 ## 2026-12-14: Insights section (P1 and P2)
 
@@ -181,3 +225,28 @@ Use one spacing scale everywhere, put each Q section in its own card with the sa
   - **Athens 9th to 11th is a rank by mean, not by median.** The site's Q3 ranks by median, and by median no city changes rank. So P1 reports both: by mean, Athens drops from #9 to #11, Madison moves up from #10 to #9 and State College from #11 to #10 (three cities, not one); by median, none.
   - **The notes for P2 were still the template text.** Only the example items that this repository's own record supports were used (the Pittsboro $876,985.5 rounding fix, the move from "$10,000 or more" to the $5M cap, and the way of working in AGENTS.md). The phone axis labels, the Pages duplicate-artifact error, the speed comparison with a Jupyter notebook and the preferred method are not recorded anywhere in the repository, so they are left out rather than invented. P2 can be extended once real notes are supplied.
   - Checked in headless Chromium at 375, 768 and 1440 px in light and dark: no script errors and no sideways scroll. The sandbox cannot reach the chart CDNs, fonts or map tiles, so local copies of the same library versions were used and the real fonts were not seen. A first look at 375 px showed a minus sign wrapping away from its number, which is now fixed.
+
+## 2026-12-14: Final rubric check and README update
+
+- **Asked:** The prompt below, in full. (It says "This plan is approved": the plan was described and approved earlier, and that earlier message is not part of this record.)
+
+> Read AGENTS.md again. This plan is approved. Act as a strict grader and report pass/fail with evidence for each item, then fix anything that fails:
+> - Q1–Q6 match docs/answer_key.json and don't change when any filter changes.
+> - Q7–Q10: 3 random settings each, checked against pandas.
+> - Ties are reported; at least 3 chart types across Q1–Q10; every chart has a title, axis labels and formatted numbers.
+> - All Part 3 features work: filters + key numbers, map filter, slider synced with number inputs, Any/Yes/No/Unknown feature filter, URL restores the view, comparison, sortable table with icons, responsive with no sideways scroll at 375px, dark mode, data and methods.
+> - Loading message, no-match message, real page title, no placeholder text.
+>
+> Then rewrite README.md to match the final site: what questions it answers (Q1–Q10, Explore, Insights), the live link, the data rules (the new $10,000–$5,000,000 rule, days on market, blanks, the tax rule, no address dedup), how it was built (Claude Code, GitHub Copilot for PR fixes, Chart.js, Leaflet, Google Fonts), how to rerun the scripts, and the citation. Make sure AGENT_LOG.md has an entry for every session with the exact prompts. Open a PR titled "Final rubric check and README update".
+
+- **Agent produced:** `scripts/check_rubric.py` and `scripts/check_rubric.js`, a repeatable grader (74 checks) that drives the page in headless Chromium against `docs/answer_key.json` and pandas. Fixes to `index.html` for the failures below. A rewritten `README.md`, an updated `scripts/README.md`, and these log entries: the entries missing for the Copilot fix, the summary cards, the map tiles, the map zoom and the two dot colors are added, and the first entry's prompt, which had been marked as not saved, is filled in from the session transcript.
+- **Failed the first run, and fixed:**
+  - **Q2 named the wrong city.** The page measured the gap in dollars and named Charlottesville. The answer key's gap is (mean − median) ÷ median, which names Athens, GA (32.8%). Q2 now uses the key's definition and says why Athens' gap is large: 9 sales outside $10,000 to $5,000,000 (the highest is $81,510,000), and without them the gap is 23.1%.
+  - **Q3 reported no rank changes.** It ranked by median. The key ranks by mean, and three cities change: Athens (#9 to #11), Madison (#10 to #9), State College (#11 to #10). Q3 now ranks by mean. The Insights section already reported this, and now says that by median no city changes. (The Insights entry below, written the same day, says Q3 ranked by median. That was true then and is no longer.)
+  - **Q6 used a different method from the key and from Data and methods.** It took a median of each sale's tax share, with no upper limit on the tax. It now adds up tax and adds up price per campus area, using only valid sales with a tax above $0 and below 10% of the sale price, as the key and the methods text say. Illinois 1.9% (was 2.0%), Purdue 0.6%, and the order of the middle areas changes.
+  - **Q5 and the university table used all rows for days on market**, where the key and the methods text say valid prices (28,042 rows against 28,028). The medians happened to be the same, but the counts on the page were not. Both now use valid prices.
+  - **Data and methods was out of date.** It said the summary, distance and university sections used only the $10,000 minimum, and it did not mention `home_type` or the other impossible values. Both are corrected.
+  - **Q3 at 375 px.** The horizontal axis title was squeezed to an unreadable size and the "Valid prices" heading was dropped. The title is now drawn across the whole chart and the two headings are "All" and "Valid" on a narrow screen.
+- **Passed without a change:** Q1, Q4 and the Q5 figures match the key; Q1 to Q6 are identical after changing every Explore filter, Q7 to Q10, the comparison, the sales table and the theme. Three random settings each for Q7 to Q10 (two seeds, 475 and 2026) match pandas, including ties. The Explore key numbers match pandas for five filter combinations, and for Any, Yes, No and Unknown on all three features (Yes + No + Unknown = Any). Map click, clear, slider and number boxes, URL restore (also a bad link), comparison, sortable table, 375 px light and dark with no sideways scroll, dark mode, loading and no-match messages, and the page title all pass. The final run is 74 passed, 0 failed.
+- **Not checked, and why:** The live site cannot be reached from the agent's sandbox, and neither can the chart and map CDNs, Google Fonts or the map tiles. The grader used local copies of the same Chart.js, datalabels and Leaflet versions, and the real fonts and map tiles were not seen. The one "[WRITE YOUR OWN NOTES HERE…" in this log is the user's own prompt, quoted exactly in the Insights entry, not leftover template text, so it was left as typed.
+
