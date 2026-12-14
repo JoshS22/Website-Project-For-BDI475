@@ -580,7 +580,7 @@
 
       <section aria-labelledby="q2-title" id="q2" class="card">
         <h2 class="chart-title" id="q2-title"><span class="q-tag">Q2</span>How far apart are each city's mean and median sale price?</h2>
-        <p class="chart-note">Every row is counted, including the impossible prices. Cities are sorted by the gap, mean minus median. Uses the full dataset.</p>
+        <p class="chart-note">Every row is counted, including the impossible prices. The gap is (mean &minus; median) &divide; median, and cities are sorted by it, largest first. Uses the full dataset.</p>
         <p class="answer" id="q2-answer"></p>
         <div class="chart-fig" role="group" aria-labelledby="q2-heading">
           <h3 class="chart-heading" id="q2-heading">Mean and median sale price in each city, all rows</h3>
@@ -590,11 +590,11 @@
 
       <section aria-labelledby="q3-title" id="q3" class="card">
         <h2 class="chart-title" id="q3-title"><span class="q-tag">Q3</span>Do cities change rank once impossible prices are removed?</h2>
-        <p class="chart-note">Cities are ranked by median sale price, with rank 1 (the highest median) at the top. Left: all rows. Right: valid prices only. Uses the full dataset.</p>
+        <p class="chart-note">Cities are ranked by mean sale price, with rank 1 (the highest mean) at the top. Left: all rows. Right: valid prices only. Uses the full dataset.</p>
         <p class="answer" id="q3-answer"></p>
         <div class="chart-fig" role="group" aria-labelledby="q3-heading">
-          <h3 class="chart-heading" id="q3-heading">Rank of each city by median sale price, all rows and valid prices only</h3>
-          <div class="chart-box" id="q3-box"><canvas id="q3-chart" role="img" aria-label="Slope chart of each city's median-price rank using all rows and using valid prices only"></canvas></div>
+          <h3 class="chart-heading" id="q3-heading">Rank of each city by mean sale price, all rows and valid prices only</h3>
+          <div class="chart-box" id="q3-box"><canvas id="q3-chart" role="img" aria-label="Slope chart of each city's mean-price rank using all rows and using valid prices only"></canvas></div>
         </div>
         <ul class="legend" id="q3-legend"></ul>
       </section>
@@ -623,10 +623,10 @@
 
       <section aria-labelledby="q6-title" id="q6" class="card">
         <h2 class="chart-title" id="q6-title"><span class="q-tag">Q6</span>How much property tax is that, as a share of the sale price, in each campus area?</h2>
-        <p class="chart-note">Annual property tax divided by sale price, for each valid sale with a tax bill above $0; the bar is the median of those percentages. Uses the full dataset.</p>
+        <p class="chart-note">Each bar is a campus area's total annual property tax divided by its total sale price, for valid sales with a tax bill above $0 and below 10% of the sale price. Uses the full dataset.</p>
         <p class="answer" id="q6-answer"></p>
         <div class="chart-fig" role="group" aria-labelledby="q6-heading">
-          <h3 class="chart-heading" id="q6-heading">Median annual property tax as a percent of sale price, by campus area</h3>
+          <h3 class="chart-heading" id="q6-heading">Annual property tax as a percent of sale price, by campus area</h3>
           <div class="chart-box" id="q6-box"><canvas id="q6-chart" role="img" aria-label="Bar chart of annual property tax as a percent of sale price in each campus area"></canvas></div>
         </div>
         <ul class="legend" id="q6-legend"></ul>
@@ -669,7 +669,7 @@
         <p class="rule-note" id="uni-note"></p>
         <p class="rule-note">
           Sales counts every sale. Median sale price uses valid prices, $10,000 to $5,000,000. Median days on market is the
-          contract date minus the list date, on rows that have both dates: a blank date is never counted as zero.
+          contract date minus the list date, on valid-price rows that have both dates: a blank date is never counted as zero.
           The median is used, not the mean.
         </p>
 
@@ -989,9 +989,8 @@
         <span data-meta="highest_sale_price">…</span>. In all, <span data-meta="rows_under_min">…</span> sales under $10,000 and
         <span data-meta="rows_over_max">…</span> over $5,000,000 are left out, which leaves
         <span data-meta="rows_used">…</span> of <span data-meta="rows_in_source">…</span> rows. It is a scope rule, not a claim that every
-        excluded price is wrong: some very high sales may be real luxury homes. The comparison and the sales table above use this rule.
-        The summary cards, the city chart, the distance chart and the university tables were built earlier and apply only the
-        $10,000 minimum, as their own notes say.
+        excluded price is wrong: some very high sales may be real luxury homes. Every figure on the page uses this rule, except Q2, the "all rows" side of Q3 and Q9, which are about all rows, and the Sales column of
+        the university tables, which counts every sale.
       </p>
 
       <h3>Days on market</h3>
@@ -1024,8 +1023,15 @@
 
       <h3>Questions that use all rows</h3>
       <p>
-        Q2 uses all rows, with no price rule. Q3 ranks the cities twice, once on all rows and once on valid prices only. Q9 uses all rows that have a
-        sale date.
+        Q2 uses all rows, with no price rule, and measures its gap as (mean &minus; median) &divide; median. Q3 ranks the cities by mean price twice, once on all
+        rows and once on valid prices only. Q9 uses all rows that have a sale date.
+      </p>
+
+      <h3>Columns not used</h3>
+      <p>
+        <code>home_type</code> is not used: it calls the State College condo units single family, so it is not reliable. Impossible values such as a living
+        area of 0, lots of thousands of acres or 60 bathrooms are not used in any figure. A living area of 0 or blank matters only in Explore, where those
+        homes are left out when the living-area range is narrowed.
       </p>
 
       <h3>Explore the data</h3>
@@ -1299,24 +1305,34 @@
           var top = all.reduce(function (best, r) { return r.price > best.price ? r : best; });
           var without = prices.slice();
           without.splice(without.indexOf(top.price), 1);
+          // The gap is relative to the median: (mean - median) / median
+          var inRange = (byCityValid.get(c) || []).map(function (r) { return r.price; });
+          var mValid = mean(inRange), medValid = median(inRange);
           return {
-            city: c, mean: mn, median: md, gap: mn - md, sales: all.length,
+            city: c, mean: mn, median: md, gap: (mn - md) / md, gapDollars: mn - md, sales: all.length,
             over: all.filter(function (r) { return r.price > MAX_PRICE; }).length,
-            topSale: top, meanWithoutTop: mean(without), gapWithoutTop: mean(without) - md
+            outside: all.length - inRange.length, meanValid: mValid, gapValid: (mValid - medValid) / medValid,
+            topSale: top, meanWithoutTop: mean(without)
           };
         }).sort(function (x, y) { return y.gap - x.gap; });
 
-        // Q3: rank of each city by median, using all rows and using valid prices only
-        var allMedian = new Map(a.q2.map(function (r) { return [r.city, r.median]; }));
-        var validMedian = new Map(a.q1.map(function (r) { return [r.city, r.median]; }));
-        var rankAll = rankHighFirst(cityNames, function (c) { return allMedian.get(c); });
-        var rankValid = rankHighFirst(cityNames, function (c) { return validMedian.get(c); });
+        // Q3: rank of each city by MEAN price (rank 1 = highest), using all rows and using valid prices only
+        var meanAllOf = new Map(a.q2.map(function (r) { return [r.city, r.mean]; }));
+        var meanValidOf = new Map(cityNames.map(function (c) { return [c, mean((byCityValid.get(c) || []).map(function (r) { return r.price; }))]; }));
+        var rankAll = rankHighFirst(cityNames, function (c) { return meanAllOf.get(c); });
+        var rankValid = rankHighFirst(cityNames, function (c) { return meanValidOf.get(c); });
         a.q3 = cityNames.map(function (c) {
           return {
             city: c, rankAll: rankAll.get(c), rankValid: rankValid.get(c),
-            medianAll: allMedian.get(c), medianValid: validMedian.get(c)
+            meanAll: meanAllOf.get(c), meanValid: meanValidOf.get(c)
           };
-        }).sort(function (x, y) { return x.rankValid - y.rankValid; });
+        }).sort(function (x, y) { return x.rankValid - y.rankValid || x.city.localeCompare(y.city); });
+        // The same ranks by median, used only for one sentence in the Insights section
+        var medAllOf = new Map(a.q2.map(function (r) { return [r.city, r.median]; }));
+        var medValidOf = new Map(a.q1.map(function (r) { return [r.city, r.median]; }));
+        var medRankAll = rankHighFirst(cityNames, function (c) { return medAllOf.get(c); });
+        var medRankValid = rankHighFirst(cityNames, function (c) { return medValidOf.get(c); });
+        a.q3MedianMoved = cityNames.filter(function (c) { return medRankAll.get(c) !== medRankValid.get(c); }).length;
 
         var areaNames = Array.from(new Set(rows.map(function (r) { return r.area; }))).sort();
         var byAreaValid = groupBy(valid, function (r) { return r.area; });
@@ -1334,8 +1350,8 @@
         }).filter(function (r) { return r.change !== null; })
           .sort(function (x, y) { return y.change - x.change; });
 
-        // Q5: median days on market (list to contract) on rows with both dates
-        var withBoth = rows.filter(function (r) { return r.dom !== null; });
+        // Q5: median days on market (list to contract) on valid-price rows with both dates
+        var withBoth = valid.filter(function (r) { return r.dom !== null; });
         var byAreaBoth = groupBy(withBoth, function (r) { return r.area; });
         a.q5Rows = withBoth.length;
         a.q5 = areaNames.map(function (ar) {
@@ -1344,15 +1360,17 @@
         }).filter(function (r) { return r.median !== null; })
           .sort(function (x, y) { return y.median - x.median; });
 
-        // Q6: tax as a percent of the sale price, valid sales with a tax bill above $0
-        var taxed = valid.filter(function (r) { return r.tax !== null && r.tax > 0; });
+        // Q6: total annual tax as a percent of total sale price, per campus area. Only valid prices with
+        // a tax bill above $0 and below 10% of the sale price are used (a few tax amounts are obvious errors).
+        var taxed = valid.filter(function (r) { return r.tax !== null && r.tax > 0 && r.tax < 0.1 * r.price; });
         var byAreaTaxed = groupBy(taxed, function (r) { return r.area; });
         a.q6Rows = taxed.length;
         a.q6 = areaNames.map(function (ar) {
           var v = byAreaTaxed.get(ar) || [];
-          return { area: ar, median: median(v.map(function (r) { return r.tax / r.price * 100; })), rows: v.length };
-        }).filter(function (r) { return r.median !== null; })
-          .sort(function (x, y) { return y.median - x.median; });
+          var sumTax = v.reduce(function (t, r) { return t + r.tax; }, 0), sumPrice = v.reduce(function (t, r) { return t + r.price; }, 0);
+          return { area: ar, rate: v.length ? sumTax / sumPrice * 100 : null, rows: v.length };
+        }).filter(function (r) { return r.rate !== null; })
+          .sort(function (x, y) { return y.rate - x.rate; });
 
         // Distance bands: lower edge included, upper edge excluded, valid prices only
         var bands = [
@@ -1373,10 +1391,10 @@
         a.areas = areaNames.length;
         a.medianValid = median(valid.map(function (r) { return r.price; }));
 
-        // University table: Sales counts every row; price uses valid rows; days use rows with both dates
+        // University table: Sales counts every row; price and days use valid-price rows, and days need both dates
         function summarize(group) {
           var v = group.filter(isValidPrice);
-          var both = group.filter(function (r) { return r.dom !== null; });
+          var both = v.filter(function (r) { return r.dom !== null; });
           return {
             sales: group.length,
             median: median(v.map(function (r) { return r.price; })),
@@ -1451,30 +1469,25 @@
         // Q2
         var q2 = a.q2, big = q2[0], above = q2.filter(function (r) { return r.gap > 0; }).length;
         var topSale = big.topSale;
-        var extreme = q2.reduce(function (best, r) { return r.topSale.price > best.topSale.price ? r : best; });
-        var extremeRank = q2.indexOf(extreme) + 1;
         setHtml("q2-answer",
           "With every row counted, the mean is above the median in " + above + " of " + q2.length + " cities. " +
-          "The largest gap is in <strong>" + esc(big.city) + "</strong>: a mean of " + money(big.mean) + " against a median of " +
-          money(big.median) + ", " + money(big.gap) + " apart.</p><p class=\"answer\">" +
-          "It is not one sale: " + esc(big.city) + "'s highest, " + money(topSale.price) + " at " + esc(topSale.address) +
-          ", explains only " + money(big.mean - big.meanWithoutTop) + " of the gap; " + count(big.over) +
-          " of its sales are over $5,000,000. The most extreme sale in the data is " + money(extreme.topSale.price) + " at " +
-          esc(extreme.topSale.address) + ", " + esc(extreme.city) + ", which lifts that city's mean by " +
-          money(extreme.mean - extreme.meanWithoutTop) + " and gives it the " + (extremeRank === 1 ? "largest" : ordinalWord(extremeRank) + "-largest") + " gap (" +
-          money(extreme.gap) + ").");
+          "The largest gap, measured as (mean &minus; median) &divide; median, is in <strong>" + esc(big.city) + "</strong>: a mean of " + money(big.mean) + " against a median of " +
+          money(big.median) + ", which is " + pct(big.gap * 100) + " higher (" + money(big.gapDollars) + " apart).</p><p class=\"answer\">" +
+          "Part of the gap comes from a few impossible prices: " + esc(big.city) + " has " + count(big.outside) + " sales outside $10,000 to $5,000,000, and its highest, " +
+          money(topSale.price) + " at " + esc(topSale.address) + ", alone lifts the mean by " + money(big.mean - big.meanWithoutTop) +
+          ". Without those " + count(big.outside) + " sales the mean is " + money(big.meanValid) + " and the gap is " + pct(big.gapValid * 100) + ".");
 
         // Q3
         var moved = a.q3.filter(function (r) { return r.rankAll !== r.rankValid; });
         var q3text;
         if (moved.length === 0) {
           q3text = "No city changes rank when the impossible prices are removed: all " + a.q3.length +
-            " cities keep the same rank by median sale price.";
+            " cities keep the same rank by mean sale price.";
         } else {
-          q3text = moved.length + " of " + a.q3.length + " cities change rank when the impossible prices are removed. " +
-            joinList(moved.map(function (r) {
-              var dir = r.rankValid < r.rankAll ? "moves up" : "moves down";
-              return "<strong>" + esc(r.city) + "</strong> " + dir + " from " + ordinal(r.rankAll) + " to " + ordinal(r.rankValid);
+          q3text = moved.length + " of " + a.q3.length + " cities change rank by mean sale price when the impossible prices are removed. " +
+            joinList(moved.slice().sort(function (x, y) { return x.rankAll - y.rankAll; }).map(function (r) {
+              var dir = r.rankValid < r.rankAll ? "moves up" : "moves down", n = Math.abs(r.rankAll - r.rankValid);
+              return "<strong>" + esc(r.city) + "</strong> " + dir + " " + n + (n === 1 ? " place" : " places") + ", from " + ordinal(r.rankAll) + " to " + ordinal(r.rankValid);
             })) + ". The other " + (a.q3.length - moved.length) + " keep their rank.";
         }
         setHtml("q3-answer", q3text);
@@ -1497,15 +1510,16 @@
           (fastest.length > 1
             ? "The fastest are tied at " + days(fastVal) + " days: " + joinList(fastest.map(function (r) { return "<strong>" + esc(shortArea(r.area)) + "</strong>"; }))
             : "<strong>" + esc(shortArea(fastest[0].area)) + "</strong> is fastest, at " + days(fastVal) + " days") +
-          ". This uses the " + count(a.q5Rows) + " of " + count(a.totalRows) + " rows (" + pct(a.q5Rows / a.totalRows * 100) +
+          ". This uses the " + count(a.q5Rows) + " of " + count(a.validRows) + " valid sales (" + pct(a.q5Rows / a.validRows * 100) +
           ") that have both a list date and a contract date.");
 
         // Q6
         var q6 = a.q6, hi = q6[0], lo = q6[q6.length - 1];
         setHtml("q6-answer",
-          "<strong>" + esc(shortArea(hi.area)) + "</strong> has the highest property tax relative to price, a median of " + pct(hi.median) +
-          " of the sale price each year, and <strong>" + esc(shortArea(lo.area)) + "</strong> has the lowest, at " + pct(lo.median) +
-          ". This uses " + count(a.q6Rows) + " valid sales that have a tax bill above $0.");
+          "<strong>" + esc(shortArea(hi.area)) + "</strong> has the highest property tax relative to price: " + pct(hi.rate) +
+          " of the sale price each year. <strong>" + esc(shortArea(lo.area)) + "</strong> has the lowest, at " + pct(lo.rate) +
+          ". Each rate is a campus area's total annual tax divided by its total sale price, using the " + count(a.q6Rows) +
+          " valid sales with a tax bill above $0 and below 10% of the sale price.");
 
         // Distance
         var usedBands = a.distance.reduce(function (s, b) { return s + b.sales; }, 0);
@@ -1523,9 +1537,9 @@
         document.getElementById("city-rows").innerHTML = a.illinoisCities.map(function (c) { return rowHtml(c, false); }).join("");
         var ill = a.uni.filter(function (u) { return u.name === a.illinoisName; })[0];
         document.getElementById("uni-note").textContent =
-          "Rows with both a list date and a contract date: " + count(a.bothTotal) + " of " + count(a.totalRows) + " (" +
-          pct(a.bothTotal / a.totalRows * 100) + "). Median days on market uses only those rows. For " + ill.name + ", " +
-          count(ill.both) + " of its " + count(ill.sales) + " sales have both dates.";
+          "Valid sales with both a list date and a contract date: " + count(a.bothTotal) + " of " + count(a.validRows) + " (" +
+          pct(a.bothTotal / a.validRows * 100) + "). Median days on market uses only those sales. For " + ill.name + ", " +
+          count(ill.both) + " of its " + count(ill.sales) + " sales have a valid price and both dates.";
 
         // Insights
         writeInsights(a);
@@ -1540,7 +1554,7 @@
         var withRemoved = dq.cities.filter(function (r) { return r.removed > 0; });
         var drop = dq.byChange[0], rise = dq.byChange[dq.byChange.length - 1];
         var movedMean = dq.byRank.filter(function (r) { return r.rankAll !== r.rankValid; });
-        var movedMedian = a.q3.filter(function (r) { return r.rankAll !== r.rankValid; });
+        var movedMedianCount = a.q3MedianMoved;
         var p = [];
         p.push("The data description sheet warns that some prices are impossible, and the data confirms it: " + count(a.underMin) +
           " sales are under $10,000 (the lowest is " + money(dq.lowest) + ") and " + count(a.overMax) + " are over $5,000,000 (the highest is " +
@@ -1556,10 +1570,10 @@
           (dq.cities.length - withRemoved.length) + " are unchanged. The biggest drop in a city's mean is <strong>" + esc(drop.label) + "</strong>, " +
           signedMoney(drop.change) + " (" + money(drop.meanAll) + " to " + money(drop.meanValid) + "), and the biggest rise is <strong>" +
           esc(rise.label) + "</strong>, " + signedMoney(rise.change) + " (" + money(rise.meanAll) + " to " + money(rise.meanValid) + "), because its low-priced sales are removed.");
-        p.push("Ranked by mean, " + (movedMean.length === 0 ? "no city changes place." : movedMean.length + " cities change place: " +
+        p.push("Ranked by mean, as in Q3 above, " + (movedMean.length === 0 ? "no city changes place." : movedMean.length + " cities change place: " +
           joinList(movedMean.map(function (r) {
             return "<strong>" + esc(r.label) + "</strong> " + (r.rankValid < r.rankAll ? "moves up" : "drops") + " from " + ordinal(r.rankAll) + " to " + ordinal(r.rankValid);
-          })) + ".") + " Ranked by median, as in Q3 above, " + (movedMedian.length === 0 ? "no city changes rank" : movedMedian.length + " cities change rank") +
+          })) + ".") + " Ranked by median instead, " + (movedMedianCount === 0 ? "no city changes rank" : movedMedianCount + " cities change rank") +
           ". A mean without a stated rule is not meaningful here, so the rule is applied everywhere.");
         document.getElementById("dq-text").innerHTML = p.map(function (t) { return "<p>" + t + "</p>"; }).join("");
 
@@ -1698,7 +1712,7 @@
               tooltip: tooltip(t, {
                 title: function (items) { return cityTitle(a, items[0].label); },
                 label: function (item) { return item.dataset.label + ": " + money(item.parsed.x); },
-                afterBody: function (items) { var r = a.q2[items[0].dataIndex]; return "Gap " + money(r.gap) + " across " + count(r.sales) + " rows"; }
+                afterBody: function (items) { var r = a.q2[items[0].dataIndex]; return "Gap " + pct(r.gap * 100) + " of the median (" + money(r.gapDollars) + ") across " + count(r.sales) + " rows"; }
               }),
               datalabels: { display: true, anchor: "end", align: "end", clip: false, color: t.text, font: { family: FONT, size: 10, weight: 600 }, formatter: function (v) { return money(v); } }
             }
@@ -1719,6 +1733,8 @@
             var c = chart.ctx, area = chart.chartArea;
             c.save();
             c.fillStyle = opt.color; c.font = "500 12px " + FONT; c.textAlign = "center"; c.textBaseline = "middle";
+            // The horizontal axis title is drawn across the whole chart, so it keeps its size when the plot is narrow
+            c.fillText(opt.xText, chart.width / 2, 10);
             c.translate(8, (area.top + area.bottom) / 2); c.rotate(-Math.PI / 2);
             c.fillText(opt.text, 0, 0);
             c.restore();
@@ -1746,23 +1762,23 @@
           },
           options: {
             responsive: true, maintainAspectRatio: false, animation: false,
-            layout: { padding: { left: leftRoom + 22, right: rightRoom, top: 8, bottom: 4 } },
+            layout: { padding: { left: leftRoom + 22, right: rightRoom, top: narrow ? 42 : 28, bottom: 4 } },
             scales: {
               x: { position: "top", grid: { display: false }, border: { display: false },
-                   ticks: { color: t.text, maxRotation: 0, minRotation: 0, padding: 4, font: { family: FONT, size: 12, weight: 600 } },
-                   title: siteUI.axisTitle("Rows used to rank the cities", t) },
+                   ticks: { color: t.text, maxRotation: 0, minRotation: 0, padding: 4, autoSkip: false, font: { family: FONT, size: 12, weight: 600 },
+                            callback: function (v, i) { return narrow ? ["All", "Valid"][i] : ["All rows", "Valid prices"][i]; } } },
               y: { reverse: true, min: 0.5, max: maxRank + 0.5, display: false }
             },
             plugins: {
               legend: { display: false },
-              slopeYTitle: { text: "Rank (1 = highest median price)", color: t.sub },
+              slopeYTitle: { text: "Rank (1 = highest mean price)", xText: "Rows used to rank the cities", color: t.sub },
               tooltip: tooltip(t, {
                 title: function (items) { return cityTitle(a, items[0].dataset.label); },
                 label: function (item) {
                   var r = a.q3[item.datasetIndex];
                   return item.dataIndex === 0
-                    ? "All rows: rank " + r.rankAll + ", median " + money(r.medianAll)
-                    : "Valid prices: rank " + r.rankValid + ", median " + money(r.medianValid);
+                    ? "All rows: rank " + r.rankAll + ", mean " + money(r.meanAll)
+                    : "Valid prices: rank " + r.rankValid + ", mean " + money(r.meanValid);
                 }
               })
             }
@@ -1799,14 +1815,14 @@
         setLegend("q5-legend", [[t.accent, "Slowest and fastest (all ties)"], [t.muted, "Other areas"]]);
 
         // Q6: highest and lowest tax as a percent of price
-        var hiVal = a.q6[0].median, loVal = a.q6[a.q6.length - 1].median;
+        var hiVal = a.q6[0].rate, loVal = a.q6[a.q6.length - 1].rate;
         hbar("q6-chart", {
           labels: a.q6.map(function (r) { return shortArea(r.area); }),
           titles: a.q6.map(function (r) { return r.area; }),
-          values: a.q6.map(function (r) { return r.median; }),
-          colors: a.q6.map(function (r) { return r.median === hiVal || r.median === loVal ? t.accent : t.muted; }),
-          tips: a.q6.map(function (r) { return "Median " + pct(r.median) + " of sale price, from " + count(r.rows) + " sales"; }),
-          fmt: pct, axis: function (v) { return v + "%"; }, xTitle: "Median tax, % of sale price", yTitle: "Campus area"
+          values: a.q6.map(function (r) { return r.rate; }),
+          colors: a.q6.map(function (r) { return r.rate === hiVal || r.rate === loVal ? t.accent : t.muted; }),
+          tips: a.q6.map(function (r) { return pct(r.rate) + " of sale price, from " + count(r.rows) + " sales"; }),
+          fmt: pct, axis: function (v) { return v + "%"; }, xTitle: "Annual tax, % of sale price", yTitle: "Campus area"
         });
         setLegend("q6-legend", [[t.accent, "Highest and lowest (all ties)"], [t.muted, "Other areas"]]);
 
