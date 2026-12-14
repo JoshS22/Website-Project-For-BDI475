@@ -59,6 +59,13 @@ The figures use the rows as collected. No rows were deduplicated, filled in or c
 
 **Values as reported.** The values come from one source as collected in March 2026. They were not checked against county records.
 
+## Insights
+
+The Insights section (after the Illinois tables, `#insights` in the nav) has two written answers.
+
+- **P1, Data quality.** Shows what the $10,000 to $5,000,000 rule changes: the overall median and mean before and after, each city's mean before and after with its rank by mean, and a chart of the change in each city's mean. The page computes every number in the browser from `data/sales_compact.json`, so no new script or data file was needed. A change is the whole-dollar mean with valid prices minus the whole-dollar mean with all rows, so the table adds up as shown. Ranked by mean, three cities change place (Athens, GA from #9 to #11, Madison, WI from #10 to #9, State College, PA from #11 to #10). Ranked by median, which is what Q3 uses, no city changes. The all-rows means are the same numbers Q2 shows.
+- **P2, Working with a coding agent.** Written in the first person from the project's own record (AGENTS.md, AGENT_LOG.md and the data description sheet). The only numbers in it are computed from the data.
+
 ## Q7 to Q10: the interactive sections
 
 These four sections recompute their charts and their written answers in the browser each time a setting changes. Nothing is stored or typed in as a result.
