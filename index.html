@@ -1754,6 +1754,8 @@
             datasets: a.q3.map(function (r, i) {
               // Cities alternate orange and blue down the list, and a thicker line marks a city that changed rank
               var moved = r.rankAll !== r.rankValid, color = i % 2 === 0 ? t.accent : t.muted;
+              if (r.city === "Madison, WI") color = t.muted;        // blue
+              if (r.city === "State College, PA") color = t.accent; // orange
               return {
                 label: r.city, data: [r.rankAll, r.rankValid], borderColor: color, backgroundColor: color,
                 borderWidth: moved ? 3 : 1.5, pointRadius: moved ? 5 : 3, order: moved ? 0 : 1,
