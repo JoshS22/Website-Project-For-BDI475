@@ -35,11 +35,13 @@
       --border: #8a867b;
       --on-accent: #ffffff;
       --gridline: rgba(28, 27, 24, 0.1);
+      --cmp-first: #1f5fbf;
+      --cmp-second: #d9600f;
     }
     @media (prefers-color-scheme: dark) {
       :root:not([data-theme="light"]) {
-        --accent: #ff7a3d;
-        --muted: #5f8fd9;
+        --accent: #e0601f;
+        --muted: #3b69b3;
         --text: #f2f0ea;
         --text-secondary: #c4c0b4;
         --bg: #171612;
@@ -47,13 +49,15 @@
         --border: #7f7b70;
         --on-accent: #171612;
         --gridline: rgba(242, 240, 234, 0.12);
+        --cmp-first: #2c58a3;
+        --cmp-second: #bf530f;
       }
     }
     :root[data-theme="light"] { color-scheme: light; }
     :root[data-theme="dark"] {
       color-scheme: dark;
-      --accent: #ff7a3d;
-      --muted: #5f8fd9;
+      --accent: #e0601f;
+      --muted: #3b69b3;
       --text: #f2f0ea;
       --text-secondary: #c4c0b4;
       --bg: #171612;
@@ -61,6 +65,8 @@
       --border: #7f7b70;
       --on-accent: #171612;
       --gridline: rgba(242, 240, 234, 0.12);
+      --cmp-first: #2c58a3;
+      --cmp-second: #bf530f;
     }
     /* Type scale: headings in Fraunces (700 / 600 / 600), body and captions in Inter (400, labels 500) */
     :root {
@@ -245,8 +251,8 @@
     .axis-caption.is-under-plot { margin-left: calc(1.25rem + 2.25rem + 2 * var(--space-1)); }
     /* Side-by-side comparison */
     .swatch { display: inline-block; width: 0.75rem; height: 0.75rem; border-radius: 2px; margin-right:var(--space-2); vertical-align: -0.05rem; }
-    .swatch-a { background: var(--muted); }
-    .swatch-b { background: var(--text-secondary); }
+    .swatch-a { background: var(--cmp-first); }
+    .swatch-b { background: var(--cmp-second); }
     .compare-table th:first-child, .compare-table td:first-child { width: 28%; }
     .compare-table th[scope="col"] { color: var(--text); }
     .compare-chart { margin:var(--space-4) 0 0; }
@@ -255,8 +261,8 @@
     .cmp-text { fill: var(--text); font: 600 12px var(--font-body); }
     .cmp-label { fill: var(--text-secondary); font: 12px var(--font-body); }
     .cmp-base { stroke: var(--border); stroke-width: 1; }
-    .cmp-bar-a { fill: var(--muted); }
-    .cmp-bar-b { fill: var(--text-secondary); }
+    .cmp-bar-a { fill: var(--cmp-first); }
+    .cmp-bar-b { fill: var(--cmp-second); }
 
     /* Results table */
     .table-wrap { max-width: 100%; border: 1px solid var(--gridline); border-radius: 6px; }
