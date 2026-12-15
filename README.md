@@ -50,7 +50,7 @@ These apply everywhere unless a section says otherwise. They follow `docs/data_d
 - **No address deduplication.** `listing_id` is the key. 66 rows share a street address with another row, at 16 addresses, and most are different apartments in one building (60 are in State College). Deduplicating by address would delete real homes.
 - **City** is `city, state` (18 values). **Campus area** is the `university` column (11 values). **Year and month** come from `sale_date`. 6 rows have no sale date and are left out of Q4 and Q9.
 - **Medians** are the average of the two middle values (the same as pandas). Prices show as whole dollars, with halves rounding up. Other figures show one decimal.
-- **`home_type` is not used**, because it is unreliable (it calls the State College condo units single family). Impossible values such as a living area of 0, lots of thousands of acres, 60 bathrooms or a $1 billion tax bill are not used in any figure.
+- **`home_type` is not used**, because it is unreliable (it calls the State College condo units single family). Impossible values such as a living area of 0, lot sizes of thousands of acres, 60 bathrooms or a $1 billion tax bill are not used in any figure.
 - **ZIP code, county FIPS code and parcel number are read as text**, so leading zeros survive.
 - **Values are as reported.** They come from one source in March 2026 and were not checked against county records. The data description sheet's table of towns uses sales of $1,000 or more, so Ann Arbor, MI is $571,000 there and $572,000 on this site (the other 13 towns are the same under either rule).
 

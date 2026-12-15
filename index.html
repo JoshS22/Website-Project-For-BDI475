@@ -564,7 +564,7 @@
     </p>
 
     <div class="status-box" id="load-status" role="status"><span class="spinner" aria-hidden="true"></span><span class="status-text">Loading home sales data…</span></div>
-    <noscript><div class="status-box is-error"><span class="status-text">This page needs JavaScript to calculate and draw its charts. Please turn it on and reload.</span></div></noscript>
+    <noscript><div class="status-box is-error"><span class="status-text">This page needs JavaScript to calculate and draw its charts. Please enable JavaScript and reload the page.</span></div></noscript>
 
     <div id="content" hidden>
       <section aria-labelledby="summary-title" id="summary" class="card">
@@ -849,7 +849,7 @@
 
     <section aria-labelledby="q8-title" id="q8" class="card">
       <h2 class="chart-title" id="q8-title"><span class="q-tag">Q8</span>Which city's homes go under contract fastest?</h2>
-      <p class="chart-note">Type a minimum and maximum sale price. Each bar is a city's median days on market (contract date minus list date) for sales in that price range.</p>
+      <p class="chart-note">Enter a minimum and a maximum sale price. Each bar is a city's median days on market (contract date minus list date) for sales in that price range.</p>
       <div class="controls">
         <label for="q8-min">Minimum price ($)
           <input type="number" id="q8-min" inputmode="decimal" step="any" value="10000"></label>
@@ -922,7 +922,7 @@
     <section aria-labelledby="compare-title" id="compare" class="card">
       <h2 class="chart-title" id="compare-title">Compare two places side by side</h2>
       <p class="chart-note">
-        Pick two campus areas or two cities. Every measure uses sales from $10,000 to $5,000,000, inclusive.
+        Select two campus areas or two cities. Every measure uses sales from $10,000 to $5,000,000, inclusive.
       </p>
       <div class="controls">
         <label class="field field-wide"><span><i class="swatch swatch-a"></i>First place</span><select id="cmp-a"></select></label>
@@ -955,7 +955,7 @@
       <h2 class="chart-title" id="results-title">Browse individual sales</h2>
       <p class="chart-note">
         Individual sales from $10,000 to $5,000,000. Narrow them with the filters, and click a column header to sort.
-        Click it again to reverse the order. A dash means the value is blank in the data.
+        Click a second time to reverse the order. A dash means the value is blank in the data.
       </p>
       <div class="controls">
         <label class="field field-wide"><span>Campus area</span><select id="f-area"></select></label>
@@ -1017,7 +1017,7 @@
       <p>
         For each campus area, add up <code>tax_annual_amount</code> and add up <code>sale_price</code>, then divide the first sum by the second.
         Only rows with a valid price (the price rule above) and a <code>tax_annual_amount</code> greater than 0 and less than 10% of the sale price
-        are used, because a few tax amounts are obvious errors, and one is $1,000,000,000. <span data-meta="tax_rule_rows">…</span> sales in
+        are used, because a few tax amounts are clearly erroneous, and one is $1,000,000,000. <span data-meta="tax_rule_rows">…</span> sales in
         scope meet the tax condition.
       </p>
 
@@ -1036,7 +1036,7 @@
       <h3>Columns not used</h3>
       <p>
         <code>home_type</code> is not used: it calls the State College condo units single family, so it is not reliable. Impossible values such as a living
-        area of 0, lots of thousands of acres or 60 bathrooms are not used in any figure. A living area of 0 or blank matters only in Explore, where those
+        area of 0, lot sizes of thousands of acres or 60 bathrooms are not used in any figure. A living area of 0 or blank matters only in Explore, where those
         homes are left out when the living-area range is narrowed.
       </p>
 
@@ -1367,7 +1367,7 @@
           .sort(function (x, y) { return y.median - x.median; });
 
         // Q6: total annual tax as a percent of total sale price, per campus area. Only valid prices with
-        // a tax bill above $0 and below 10% of the sale price are used (a few tax amounts are obvious errors).
+        // a tax bill above $0 and below 10% of the sale price are used (a few tax amounts are clearly erroneous).
         var taxed = valid.filter(function (r) { return r.tax !== null && r.tax > 0 && r.tax < 0.1 * r.price; });
         var byAreaTaxed = groupBy(taxed, function (r) { return r.area; });
         a.q6Rows = taxed.length;
@@ -1479,8 +1479,8 @@
           "With every row counted, the mean is above the median in " + above + " of " + q2.length + " cities. " +
           "The largest gap, measured as (mean &minus; median) &divide; median, is in <strong>" + esc(big.city) + "</strong>: a mean of " + money(big.mean) + " against a median of " +
           money(big.median) + ", which is " + pct(big.gap * 100) + " higher (" + money(big.gapDollars) + " apart).</p><p class=\"answer\">" +
-          "Part of the gap comes from a few impossible prices: " + esc(big.city) + " has " + count(big.outside) + " sales outside $10,000 to $5,000,000, and its highest, " +
-          money(topSale.price) + " at " + esc(topSale.address) + ", alone lifts the mean by " + money(big.mean - big.meanWithoutTop) +
+          "Part of the gap results from a small number of invalid prices: " + esc(big.city) + " has " + count(big.outside) + " sales outside $10,000 to $5,000,000, and its highest, " +
+          money(topSale.price) + " at " + esc(topSale.address) + ", alone raises the mean by " + money(big.mean - big.meanWithoutTop) +
           ". Without those " + count(big.outside) + " sales the mean is " + money(big.meanValid) + " and the gap is " + pct(big.gapValid * 100) + ".");
 
         // Q3
@@ -1599,8 +1599,8 @@
         // P2: written from my own notes. The only numbers in it are computed here.
         var half = a.q1.filter(function (r) { return r.median % 1 !== 0; })[0];
         var q = [];
-        q.push("I don't install tools or run code on my own computer, so I worked with the agent entirely through my browser. For each change I asked it to say what it changed and how I could check it in the pull request or on the live site. I approved a plan before every large change, and each prompt is logged in AGENT_LOG.md, so the work can be traced.");
-        q.push("Checking its work caught real mistakes. " + (half ?
+        q.push("I do not install tools or run code on my own computer, so I worked with the agent entirely through my browser. For each change I asked it to say what it changed and how I could check it in the pull request or on the live site. I approved a plan before every large change, and each prompt is logged in AGENT_LOG.md, so the work can be traced.");
+        q.push("Verifying the agent's work identified genuine errors. " + (half ?
           "The first version of the city chart showed " + esc(half.city) + "’s median as " + oneDecimalMoney.format(half.median) +
           ", because a median of two sales can end in .5 and the value was not rounded. A dollar price cannot, so it was fixed by rounding half up to whole dollars. " : "") +
           "After that fix, all " + dq.cities.length + " city medians were recomputed from the CSV and from the SQLite file, and they matched.");
