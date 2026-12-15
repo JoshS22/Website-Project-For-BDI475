@@ -255,3 +255,9 @@ Use one spacing scale everywhere, put each Q section in its own card with the sa
 
 - **Asked:** "Read AGENTS.md again. This plan is approved. Make the wording more professional throughout the website."
 - **Changed:** Wording only, no numbers or logic. Examples: "turn it on" became "enable JavaScript", "Pick" and "Type" became "Select" and "Enter", "obvious errors" became "clearly erroneous", "lifts the mean" became "raises the mean", "impossible prices" in the Q2 note became "invalid prices", the contraction in P2 was written out, and "lots of thousands of acres" became "lot sizes of thousands of acres" (also in README.md).
+
+
+## 2026-12-15: P2 first paragraph
+
+- **Asked:** "Read AGENTS.md again. This plan is approved. Replace the first Paragraph of P2 with: Working with a coding agent rather than performing analysis myself with SQL or pandas was much more efficient and streamlined. I am by no means a good programmer, I can figure things out, but it will take me awhile. Using Claud Code allowed me to shift my focus away from the nitty gritty of the data set and raw code to how the website will impact the user."
+- **Changed:** The first paragraph of P2 (Insights section, `index.html`) now uses the text above, exactly as given. The other P2 paragraphs and all numbers are unchanged.
