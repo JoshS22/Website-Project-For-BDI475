@@ -1701,7 +1701,7 @@
           data: {
             labels: a.q2.map(function (r) { return r.city; }),
             datasets: [
-              { label: "Mean", data: a.q2.map(function (r) { return r.mean; }), backgroundColor: tint(t.muted, 0.5), borderRadius: 3, maxBarThickness: 16 },
+              { label: "Mean", data: a.q2.map(function (r) { return r.mean; }), backgroundColor: t.accent, borderRadius: 3, maxBarThickness: 16 },
               { label: "Median", data: a.q2.map(function (r) { return r.median; }), backgroundColor: t.muted, borderRadius: 3, maxBarThickness: 16 }
             ]
           },
@@ -1751,9 +1751,9 @@
           plugins: [slopeTitle],
           data: {
             labels: ["All rows", "Valid prices"],
-            datasets: a.q3.map(function (r) {
-              // Q3 is not an answer city: every line is muted, and a thicker line marks a city that changed rank
-              var moved = r.rankAll !== r.rankValid, color = t.muted;
+            datasets: a.q3.map(function (r, i) {
+              // Cities alternate orange and blue down the list, and a thicker line marks a city that changed rank
+              var moved = r.rankAll !== r.rankValid, color = i % 2 === 0 ? t.accent : t.muted;
               return {
                 label: r.city, data: [r.rankAll, r.rankValid], borderColor: color, backgroundColor: color,
                 borderWidth: moved ? 3 : 1.5, pointRadius: moved ? 5 : 3, order: moved ? 0 : 1,
@@ -1790,9 +1790,7 @@
             }
           }
         });
-        setLegend("q3-legend", a.q3.some(function (r) { return r.rankAll !== r.rankValid; })
-          ? [[t.muted, "Cities (a thick line and bold name mean the city changed rank)"]]
-          : [[t.muted, "Same rank in both (no city moved)"]]);
+        setLegend("q3-legend", [[t.accent, "Cities (colors alternate down the list; a thick line and bold name mean the city changed rank)"], [t.muted, "Cities (the other color)"]]);
 
         // Q4: diverging bars
         hbar("q4-chart", {
