@@ -20,14 +20,14 @@
     /* ===== Design tokens =====
        Palette: seven colors, each with a light and a dark version. Every color on the page comes from these.
        --accent  the answer: a city or campus area that answers Q1, Q5, Q6, Q7 or Q8
-       --muted   everything else: all other bars, columns, lines, map markers and slider fills
+       --muted   everything else (Illinois blue; accent is Illinois orange): all other bars, columns, lines, map markers and slider fills
        Two helpers are made from the palette: --on-accent (text on an accent fill) and --gridline (faint chart lines). */
     :root {
       color-scheme: light dark;
       --font-heading: "Fraunces", Georgia, "Times New Roman", serif;
       --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      --accent: #9a3412;
-      --muted: #a29e92;
+      --accent: #d13c12;
+      --muted: #13294b;
       --text: #1c1b18;
       --text-secondary: #57544c;
       --bg: #fbfaf7;
@@ -38,8 +38,8 @@
     }
     @media (prefers-color-scheme: dark) {
       :root:not([data-theme="light"]) {
-        --accent: #ff9d6c;
-        --muted: #6c685e;
+        --accent: #ff7a3d;
+        --muted: #5f8fd9;
         --text: #f2f0ea;
         --text-secondary: #c4c0b4;
         --bg: #171612;
@@ -52,8 +52,8 @@
     :root[data-theme="light"] { color-scheme: light; }
     :root[data-theme="dark"] {
       color-scheme: dark;
-      --accent: #ff9d6c;
-      --muted: #6c685e;
+      --accent: #ff7a3d;
+      --muted: #5f8fd9;
       --text: #f2f0ea;
       --text-secondary: #c4c0b4;
       --bg: #171612;
